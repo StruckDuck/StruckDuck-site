@@ -138,6 +138,8 @@ button { font: inherit; color: inherit; }
 .filters { display: flex; flex-wrap: wrap; gap: 10px; }
 .pill {
   flex: 0 0 auto;
+  background: none;
+  cursor: pointer;
   padding: 10px 18px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, .35);
@@ -179,6 +181,41 @@ button { font: inherit; color: inherit; }
 .cults-link { text-align: right; }
 .cults-link a { font-size: 15px; font-weight: 600; text-decoration: underline; }
 .cults-link a:hover { color: var(--orange); }
+
+/* Section headings */
+.sec-h { font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 600; line-height: 1.1; }
+.apps { padding-top: 36px; padding-bottom: 8px; scroll-margin-top: 16px; }
+.shelf { scroll-margin-top: 16px; }
+.shelf .sec-h { margin-bottom: -4px; }
+
+/* App banners: one continuous list; group headers sit between them */
+.banners { position: relative; display: flex; flex-direction: column; gap: 14px; margin-top: 22px; container-type: inline-size; }
+.lead { display: flex; flex-direction: column; gap: 14px; }
+.sub { display: flex; align-items: center; gap: 20px; margin-top: 14px; }
+.lead:first-child .sub { margin-top: 0; }
+.sub::before, .sub::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.sub h3 { font-size: 18px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); }
+.banner { position: relative; display: block; aspect-ratio: 8 / 1; border-radius: 12px; overflow: hidden; background: var(--bg2); }
+.banner .art { position: absolute; inset: 0; display: block; }
+.banner .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 38%, rgba(0, 26, 31, .82) 100%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.banner .txt {
+  position: absolute; z-index: 1; right: 32px; top: 0; bottom: 0; width: calc(50% - 64px);
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 4px; text-align: right;
+  opacity: 0; transform: translateX(10px); transition: opacity .3s, transform .3s;
+}
+.banner .txt strong { font-family: 'Space Grotesk', sans-serif; font-size: clamp(16px, 2.2vw, 26px); font-weight: 600; line-height: 1.1; }
+.banner .one { font-size: clamp(12px, 1.4vw, 15px); line-height: 1.35; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.banner .txt em { font-style: normal; font-size: clamp(10px, 1.1vw, 13px); font-weight: 700; letter-spacing: .1em; color: var(--orange); }
+@media (hover: hover) { .banner:hover::after { opacity: 1; } .banner:hover .txt { opacity: 1; transform: none; } }
+.banner:focus-visible::after, .banner.show::after { opacity: 1; }
+.banner:focus-visible .txt, .banner.show .txt { opacity: 1; transform: none; }
+.banner:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.banner.nobanner { border: 1px solid var(--line); }
+.banner .ph { position: absolute; inset: 0; display: flex; align-items: center; padding-left: 32px; }
+.banner .ph b { font-family: 'Space Grotesk', sans-serif; font-size: clamp(18px, 2.4vw, 28px); font-weight: 600; }
+.panel { display: none; }
+@media (prefers-reduced-motion: reduce) { .banner::after, .banner .txt { transition: none; } }
 
 /* Listing page */
 .listing-page { padding-top: 28px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 28px; }
@@ -408,4 +445,30 @@ button { font: inherit; color: inherit; }
   .card p { grid-area: desc; font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .card .price { grid-area: price; margin-top: 2px; font-size: 12px; }
   .card-tag { display: block; grid-area: tag; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--soft); }
+}
+
+/* Phones: banners stand up, five to a row, with group labels in the same rows. */
+@media (max-width: 600px) {
+  .sec-h { font-size: 30px; }
+  .apps { padding-top: 28px; }
+  .banners { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin-top: 16px; --w: calc((100cqw - 58px) / 5); }
+  .lead { flex-direction: row; gap: 6px; align-items: stretch; }
+  .sub { flex: 0 0 28px; width: 28px; margin: 0; flex-direction: column; gap: 8px; }
+  .sub::before, .sub::after { width: 1px; height: auto; }
+  .sub h3 { writing-mode: vertical-rl; font-size: 12px; letter-spacing: .14em; }
+  .banner { width: var(--w); aspect-ratio: 1 / 4; flex: 0 0 auto; border-radius: 8px; transition: opacity .2s; }
+  .banner .art { inset: auto; left: 100%; top: 0; width: 400%; height: 25%; transform-origin: 0 0; transform: rotate(90deg); overflow: hidden; }
+  .banner .art img { width: 200%; max-width: none; }
+  .banner::after { display: none; }
+  .banner .txt, .banner:focus-visible .txt { inset: auto; width: 1px; height: 1px; overflow: hidden; opacity: 0; transform: none; }
+  .banner .ph { padding: 12px 0 0; justify-content: center; align-items: flex-start; }
+  .banner .ph b { writing-mode: vertical-rl; font-size: 15px; max-height: 100%; overflow: hidden; }
+  .banner.dim { opacity: .22; }
+  .banner.sel { outline: 2px solid var(--orange); outline-offset: -2px; }
+  .panel { position: absolute; z-index: 3; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 7px; padding: 8px 10px; overflow: hidden; pointer-events: none; }
+  .panel[hidden] { display: none; }
+  .panel b { font-family: 'Space Grotesk', sans-serif; font-size: 19px; line-height: 1.15; font-weight: 600; text-shadow: 0 1px 8px #001a1f; }
+  .panel span { font-size: 13px; line-height: 1.35; text-shadow: 0 1px 6px #001a1f; }
+  .panel em { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--orange); }
+  .back-arrow { pointer-events: auto; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .55); background: rgba(0, 26, 31, .75); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 }

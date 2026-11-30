@@ -15,31 +15,18 @@ const safeUrl = (u) => (/^(https?:\/\/|\/|#)/i.test(String(u || '')) ? String(u)
 export const isPrint = (l) => /print/i.test(l.format || '');
 export const tagText = (l) => `${l.type} · ${l.format}`.toUpperCase();
 const filterKey = (l) => String(l.type || '').toLowerCase();
-const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-const formatKey = (l) => slug(l.format);
-const plural = (s) => (/s$/i.test(s) ? s : s + 's');
-
-// One pill per format in use: App and 3D print first, anything custom after.
-function formatPills(listings) {
-  const seen = new Map();
-  for (const l of listings) {
-    const f = String(l.format || '').trim();
-    if (f && !seen.has(slug(f))) seen.set(slug(f), f);
-  }
-  const rank = (k) => (k === 'app' ? 0 : k === '3d-print' ? 1 : 2);
-  return [...seen.entries()]
-    .sort((a, b) => rank(a[0]) - rank(b[0]))
-    .map(([key, f]) => ({ key, label: plural(f), hash: slug(plural(f)) }));
-}
+const bannerOf = (l) => (l.banner && /^(\/|https:\/\/)/.test(l.banner) ? l.banner : '');
 
 const chevron =
   '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F28A30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
 
-const FILTERS = [
-  { hash: 'tools', label: 'Tools', key: 'tool' },
-  { hash: 'tricks', label: 'Tricks', key: 'trick' },
-  { hash: 'amusements', label: 'Amusements', key: 'amusement' },
+// Home page sections, used by the header and menu links.
+const SECTIONS = [
+  { hash: 'apps', label: 'Apps and Sites' },
+  { hash: 'prints', label: '3D Printing' },
 ];
+// Apps and sites are grouped by type, in this order.
+const GROUPS = [['Tool', 'Tools'], ['Trick', 'Tricks'], ['Amusement', 'Amusements']];
 
 export function layout({ title, description, body }) {
   return `<!doctype html>
@@ -69,7 +56,7 @@ function header() {
   return `<header class="site-header">
   <a href="/" class="brand" aria-label="StruckDuck home"><img class="brand-foot" src="/img/foot-logo.png" alt="" width="36" height="56"><img src="/img/wordmark.png" alt="StruckDuck" width="243" height="36"></a>
   <nav class="site-nav" aria-label="Main">
-    ${FILTERS.map((f) => `<a href="/#${f.hash}" data-filter="${f.key}">${f.label}</a>`).join('\n    ')}
+    ${SECTIONS.map((f) => `<a href="/#${f.hash}">${f.label}</a>`).join('\n    ')}
     <a href="#signup" class="btn btn-primary btn-small">Get new tools</a>
   </nav>
   <button class="menu-open" type="button" aria-label="Open menu" data-menu-open>
@@ -87,7 +74,7 @@ function menu() {
     </button>
   </div>
   <nav class="menu-links" aria-label="Menu">
-    ${FILTERS.map((f) => `<a href="/#${f.hash}" data-filter="${f.key}"><span>${f.label}</span>${chevron}</a>`).join('\n    ')}
+    ${SECTIONS.map((f) => `<a href="/#${f.hash}"><span>${f.label}</span>${chevron}</a>`).join('\n    ')}
   </nav>
   <div class="menu-bottom">
     <p>Get a note when something new is released.</p>
@@ -134,13 +121,65 @@ function cardCover(l) {
 }
 
 function card(l) {
-  return `<a class="card" href="/${esc(l.slug)}" data-type="${esc(filterKey(l))}" data-format="${esc(formatKey(l))}">
+  return `<a class="card" href="/${esc(l.slug)}" data-type="${esc(filterKey(l))}">
       ${cardCover(l)}
       <h2>${esc(l.title)}</h2>
       <p>${esc(l.descriptor)}</p>
-      <div class="price">${esc(l.price)}</div>
+      ${l.price ? `<div class="price">${esc(l.price)}</div>` : ''}
       <span class="card-tag" aria-hidden="true">${esc(tagText(l))}</span>
     </a>`;
+}
+
+function banner(l) {
+  const src = bannerOf(l);
+  const art = src
+    ? `<span class="art"><img src="${esc(src)}" alt="" width="2400" height="300" loading="lazy" decoding="async"></span>`
+    : `<span class="ph"><b aria-hidden="true">${esc(l.title)}</b></span>`;
+  return `<a class="banner${src ? '' : ' nobanner'}" href="/${esc(l.slug)}" data-title="${esc(l.title)}" data-desc="${esc(l.descriptor)}">
+      ${art}
+      <span class="txt"><strong>${esc(l.title)}</strong><span class="one">${esc(l.descriptor)}</span><em aria-hidden="true">OPEN →</em></span>
+    </a>`;
+}
+
+// Banners in one continuous list. Each group starts with a small header that sits
+// above the banners on wide screens and beside them on phones.
+function appsSection(apps) {
+  if (!apps.length) return '';
+  const blocks = GROUPS.map(([type, label]) => {
+    const items = apps.filter((l) => l.type === type);
+    if (!items.length) return '';
+    return `<div class="lead"><div class="sub"><h3>${label}</h3></div>${banner(items[0])}</div>
+    ${items.slice(1).map(banner).join('\n    ')}`;
+  }).filter(Boolean).join('\n    ');
+  return `<section class="wrap apps" id="apps" aria-labelledby="apps-h">
+  <h2 class="sec-h" id="apps-h">Apps and Sites</h2>
+  <div class="banners">
+    ${blocks}
+    <div class="panel" data-panel hidden>
+      <button type="button" class="back-arrow" data-back aria-label="Cancel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      <b data-pt></b><span data-pd></span><em>TAP AGAIN TO OPEN →</em>
+    </div>
+  </div>
+</section>`;
+}
+
+function printsSection(prints, cults) {
+  if (!prints.length) return '';
+  const types = GROUPS.filter(([t]) => prints.some((l) => l.type === t));
+  const pills = types.length > 1
+    ? `<div class="filters scroll-x" role="group" aria-label="Sort 3D prints by type">
+    <button type="button" class="pill active" data-pfilter="" aria-pressed="true">All</button>
+    ${types.map(([t, label]) => `<button type="button" class="pill" data-pfilter="${esc(t.toLowerCase())}" aria-pressed="false">${label}</button>`).join('\n    ')}
+  </div>`
+    : '';
+  return `<section class="wrap shelf" id="prints" aria-labelledby="prints-h">
+  <h2 class="sec-h" id="prints-h">3D Printing</h2>
+  ${pills}
+  <div class="grid">
+    ${prints.map(card).join('\n    ')}
+  </div>
+  <p class="cults-link"><a href="${esc(cults)}" rel="noopener">See everything on Cults3D</a></p>
+</section>`;
 }
 
 function introHtml(text) {
@@ -178,7 +217,8 @@ function heroPhotosHtml(photos, seconds, listings) {
 
 export function renderHome(listings, site, intro = '', heroPhotos = [], heroSeconds = 5) {
   const cults = safeUrl(site.cultsUrl);
-  const formats = formatPills(listings);
+  const apps = listings.filter((l) => !isPrint(l));
+  const prints = listings.filter(isPrint);
   const body = `${menu()}
 ${heroPhotos.length ? heroPhotosHtml(heroPhotos, heroSeconds, listings) : `<section class="hero" id="top">
   ${header()}
@@ -191,18 +231,10 @@ ${heroPhotos.length ? heroPhotosHtml(heroPhotos, heroSeconds, listings) : `<sect
   <a class="scroll-cue" href="#shelf">Scroll<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></a>
 </section>`}
 ${introHtml(intro)}
-<main class="wrap shelf" id="shelf">
-  <div class="filters scroll-x" role="group" aria-label="Filter projects">
-    <a href="/#all" class="pill active" data-group="all" aria-pressed="true">All</a>
-    ${FILTERS.map((f) => `<a href="/#${f.hash}" class="pill" data-group="type" data-key="${f.key}" data-hash="${f.hash}" aria-pressed="false">${f.label}</a>`).join('\n    ')}
-    ${formats.length ? '<span class="pill-sep" aria-hidden="true"></span>' : ''}
-    ${formats.map((f) => `<a href="/#${esc(f.hash)}" class="pill" data-group="format" data-key="${esc(f.key)}" data-hash="${esc(f.hash)}" aria-pressed="false">${esc(f.label)}</a>`).join('\n    ')}
-  </div>
-  <div class="grid">
-    ${listings.map(card).join('\n    ')}
-  </div>
-  <p class="empty" data-empty hidden>Nothing here yet.</p>
-  <p class="cults-link"><a href="${esc(cults)}" rel="noopener">See everything on Cults3D</a></p>
+<main id="shelf">
+${appsSection(apps)}
+${printsSection(prints, cults)}
+${apps.length || prints.length ? '' : '<p class="wrap empty">Nothing here yet.</p>'}
 </main>
 ${signup('big')}`;
   return layout({
@@ -264,7 +296,7 @@ ${header()}
       <span class="chip chip-static">${esc(tagText(l))}</span>
       <h1 class="serif">${esc(l.title)}</h1>
       <p class="descriptor">${esc(l.descriptor)}</p>
-      <div class="price">${esc(l.price)}</div>
+      ${l.price ? `<div class="price">${esc(l.price)}</div>` : ''}
       <a class="btn btn-primary" href="${esc(buttonUrl)}"${external ? ' target="_blank" rel="noopener"' : ''}>${esc(l.buttonText || 'Open')}</a>
       <a class="btn btn-outline" href="#signup">Get new tools by email</a>
     </aside>

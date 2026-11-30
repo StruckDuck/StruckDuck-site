@@ -56,6 +56,35 @@
       });
     }
   }
+  // Format decides what shows: apps get a banner section and a one-liner counter, 3D prints don't.
+  if (form) {
+    var bnSec = form.querySelector('[data-banner-sec]');
+    var descr = form.elements.descriptor;
+    var counter = form.querySelector('[data-count]');
+    var otherFmt = form.elements.formatOther;
+    var radios = [].slice.call(form.querySelectorAll('input[name=formatChoice]'));
+    var printNow = function () {
+      var r = form.querySelector('input[name=formatChoice]:checked');
+      return !!r && (r.value === '3D print' || (r.value === 'Other' && /print/i.test(otherFmt ? otherFmt.value : '')));
+    };
+    var refresh = function () {
+      var p = printNow();
+      if (bnSec) bnSec.hidden = p;
+      if (descr && counter) {
+        var n = descr.value.length;
+        counter.textContent = p ? '' : n + ' / 90 characters' + (n > 90 ? '. Long for a banner, it may get cut off on small screens.' : '');
+        counter.classList.toggle('over', !p && n > 90);
+      }
+    };
+    radios.forEach(function (r) { r.addEventListener('change', refresh); });
+    if (otherFmt) otherFmt.addEventListener('input', refresh);
+    if (descr) descr.addEventListener('input', refresh);
+    refresh();
+    // The banner preview shows the live title and one-liner.
+    var pt = form.querySelector('[data-bn-t]'), pd = form.querySelector('[data-bn-d]');
+    if (form.elements.title && pt) form.elements.title.addEventListener('input', function () { pt.textContent = form.elements.title.value || 'App name'; });
+    if (descr && pd) descr.addEventListener('input', function () { pd.textContent = descr.value || 'Your one-liner appears here.'; });
+  }
   // Gallery: reorder, upload, crop
   var media = document.querySelector('[data-media]');
   if (media && form) {
@@ -175,6 +204,66 @@
     var uploadOne = function (file) {
       return prepare(file).then(postFile).then(addItem);
     };
+
+    // Banner art (apps and sites): one image, 2400 px wide is kept as is.
+    var bnPick = form.querySelector('[data-bn-pick]');
+    if (bnPick) {
+      var bnFile = form.querySelector('[data-bn-file]');
+      var bnVal = form.querySelector('[data-bn-val]');
+      var bnClear = form.querySelector('[data-bn-clear]');
+      var bnStatus = form.querySelector('[data-bn-status]');
+      var bnWarn = form.querySelector('[data-bn-warn]');
+      var bnPrev = form.querySelector('[data-bn-prev]');
+      var bnImgs = [].slice.call(form.querySelectorAll('[data-bn-img]'));
+      var warnFor = function (src) {
+        bnWarn.hidden = true;
+        if (!src) return;
+        var t = new Image();
+        t.onload = function () {
+          var w = t.naturalWidth, h = t.naturalHeight, msg = '';
+          if (Math.abs(w / h - 8) / 8 > 0.02) msg = 'This image is ' + w + ' × ' + h + ', not 8:1. It will be cropped to fit, so check the previews.';
+          else if (w < 1600) msg = 'This image is only ' + w + ' px wide. It may look soft on large screens. 2400 × 300 is best.';
+          bnWarn.textContent = msg; bnWarn.hidden = !msg;
+        };
+        t.src = src;
+      };
+      var setBanner = function (src) {
+        bnVal.value = src || '';
+        bnImgs.forEach(function (i) { if (src) i.src = src; else i.removeAttribute('src'); });
+        bnPrev.hidden = !src; bnClear.hidden = !src;
+        bnPick.textContent = src ? 'Replace banner' : 'Upload banner';
+        warnFor(src);
+      };
+      var prepareBanner = function (file) {
+        return new Promise(function (resolve) {
+          if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return resolve(file);
+          var url = URL.createObjectURL(file), img = new Image();
+          img.onload = function () {
+            URL.revokeObjectURL(url);
+            if (img.naturalWidth <= 2400 && file.size <= 8 * 1024 * 1024) return resolve(file);
+            var k = Math.min(1, 2400 / img.naturalWidth), c = document.createElement('canvas');
+            c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            c.toBlob(function (b) { resolve(b ? new File([b], 'banner', { type: b.type }) : file); }, 'image/webp', 0.92);
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+          img.src = url;
+        });
+      };
+      bnPick.addEventListener('click', function () { bnFile.click(); });
+      bnClear.addEventListener('click', function () { setBanner(''); bnStatus.textContent = ''; });
+      bnFile.addEventListener('change', function () {
+        var f = bnFile.files[0];
+        bnFile.value = '';
+        if (!f) return;
+        bnStatus.textContent = 'Uploading...';
+        setBusy(1);
+        prepareBanner(f).then(postFile).then(function (src) { setBanner(src); bnStatus.textContent = 'Added. Save or publish to keep it.'; })
+          .catch(function (err) { bnStatus.textContent = err.message; })
+          .then(function () { setBusy(-1); });
+      });
+      warnFor(bnVal.value);
+    }
 
     if (addBtn && fileInput) {
       addBtn.addEventListener('click', function () { fileInput.click(); });

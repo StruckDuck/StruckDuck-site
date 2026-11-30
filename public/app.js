@@ -26,81 +26,78 @@
     if (e.key === 'Escape') closeMenu();
   });
 
-  // ---- Home page filters: one type and one format, combined ----
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.card[data-type]'));
-  var pills = Array.prototype.slice.call(document.querySelectorAll('.pill[data-group]'));
-  var emptyMsg = document.querySelector('[data-empty]');
-  var state = { type: null, format: null };
-  function pillFor(group, key) {
-    return pills.filter(function (p) {
-      return p.getAttribute('data-group') === group && p.getAttribute('data-key') === key;
-    })[0];
-  }
-  function writeHash() {
-    var parts = [];
-    ['type', 'format'].forEach(function (g) {
-      var p = state[g] && pillFor(g, state[g]);
-      if (p) parts.push(p.getAttribute('data-hash'));
-    });
-    var h = parts.length ? parts.join('+') : 'all';
-    if (history.replaceState) history.replaceState(null, '', '#' + h);
-  }
-  function applyFilter() {
-    var shown = 0;
-    cards.forEach(function (c) {
-      var ok = (!state.type || c.getAttribute('data-type') === state.type) &&
-               (!state.format || c.getAttribute('data-format') === state.format);
-      c.hidden = !ok;
-      if (ok) shown++;
-    });
-    pills.forEach(function (p) {
-      var g = p.getAttribute('data-group');
-      var on = g === 'all' ? !state.type && !state.format : state[g] === p.getAttribute('data-key');
-      p.classList.toggle('active', on);
-      p.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    if (emptyMsg) emptyMsg.hidden = shown !== 0;
-  }
-  function readHash() {
-    state = { type: null, format: null };
-    (location.hash || '').replace('#', '').split('+').forEach(function (t) {
-      pills.forEach(function (p) {
-        if (p.getAttribute('data-hash') === t) state[p.getAttribute('data-group')] = p.getAttribute('data-key');
+  // ---- 3D prints: sort by type ----
+  var pcards = [].slice.call(document.querySelectorAll('.card[data-type]'));
+  var ppills = [].slice.call(document.querySelectorAll('.pill[data-pfilter]'));
+  if (pcards.length && ppills.length) {
+    var ptype = '';
+    ppills.forEach(function (p) {
+      p.addEventListener('click', function () {
+        var k = p.getAttribute('data-pfilter');
+        ptype = k && ptype === k ? '' : k;
+        pcards.forEach(function (c) { c.hidden = !!ptype && c.getAttribute('data-type') !== ptype; });
+        ppills.forEach(function (x) {
+          var on = x.getAttribute('data-pfilter') === ptype;
+          x.classList.toggle('active', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
       });
     });
   }
-  if (cards.length) {
-    pills.forEach(function (p) {
-      p.addEventListener('click', function (e) {
-        e.preventDefault();
-        var g = p.getAttribute('data-group');
-        if (g === 'all') {
-          state = { type: null, format: null };
-        } else {
-          var k = p.getAttribute('data-key');
-          state[g] = state[g] === k ? null : k;
-        }
-        applyFilter();
-        writeHash();
+
+  // ---- App banners ----
+  // Mouse: text shows on hover or keyboard focus (pure CSS).
+  // Touch: first tap shows the text, second tap opens the page.
+  // Phone width: the tapped banner's row dims and the text goes over the larger side.
+  var list = document.querySelector('.banners');
+  if (list) {
+    var all = [].slice.call(list.querySelectorAll('.banner'));
+    var panel = list.querySelector('[data-panel]');
+    var phone = window.matchMedia('(max-width: 600px)');
+    var touch = window.matchMedia('(hover: none)');
+    var picked = null;
+    var clear = function () {
+      if (picked) picked.classList.remove('sel', 'show');
+      picked = null;
+      all.forEach(function (b) { b.classList.remove('dim'); });
+      if (panel) panel.hidden = true;
+    };
+    var pick = function (b) {
+      clear();
+      picked = b;
+      b.classList.add('sel');
+      if (!phone.matches || !panel) { b.classList.add('show'); return; }
+      var top = b.offsetTop, h = b.offsetHeight, l = b.offsetLeft, r = l + b.offsetWidth;
+      all.forEach(function (x) { if (x !== b && Math.abs(x.offsetTop - top) < 3) x.classList.add('dim'); });
+      // Group labels in this row are not covered: the text stops at them.
+      var lo = 0, hi = list.clientWidth;
+      [].slice.call(list.querySelectorAll('.sub')).forEach(function (sb) {
+        if (Math.abs(sb.offsetTop - top) > 3) return;
+        if (sb.offsetLeft < l) lo = Math.max(lo, sb.offsetLeft + sb.offsetWidth + 6);
+        else hi = Math.min(hi, sb.offsetLeft - 6);
       });
+      var leftSide = l - lo >= hi - r;
+      panel.style.top = top + 'px';
+      panel.style.height = h + 'px';
+      panel.style.left = (leftSide ? lo : r) + 'px';
+      panel.style.width = (leftSide ? l - lo : hi - r) + 'px';
+      panel.querySelector('[data-pt]').textContent = b.getAttribute('data-title');
+      panel.querySelector('[data-pd]').textContent = b.getAttribute('data-desc');
+      panel.hidden = false;
+    };
+    list.addEventListener('click', function (e) {
+      if (e.target.closest('[data-back]')) { e.preventDefault(); clear(); return; }
+      var b = e.target.closest('.banner');
+      if (!b || !(phone.matches || touch.matches)) return;
+      if (b === picked || e.detail === 0) return; // second tap, or keyboard: open the page
+      e.preventDefault();
+      pick(b);
     });
-    // Header and menu links pick a type on its own.
-    document.querySelectorAll('a[data-filter]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        e.preventDefault();
-        state = { type: a.getAttribute('data-filter'), format: null };
-        applyFilter();
-        writeHash();
-        var shelf = document.getElementById('shelf');
-        if (shelf) shelf.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+    document.addEventListener('click', function (e) { if (picked && !e.target.closest('.banners')) clear(); });
+    var lastW = window.innerWidth;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth !== lastW) { lastW = window.innerWidth; clear(); }
     });
-    readHash();
-    applyFilter();
-    if (state.type || state.format) {
-      var shelf0 = document.getElementById('shelf');
-      if (shelf0) shelf0.scrollIntoView();
-    }
   }
 
   // ---- Hero photo rotator ----

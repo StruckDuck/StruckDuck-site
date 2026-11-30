@@ -1,18 +1,29 @@
 import { isAuthed } from '../_lib/auth.js';
 import { shell } from '../_lib/html.js';
 import { allListings } from '../_lib/db.js';
-import { esc, tagText } from '../../src/render.mjs';
+import { esc, tagText, isPrint } from '../../src/render.mjs';
 
-const MESSAGES = { deleted: 'Listing deleted.', published: 'Listing published.', unpublished: 'Listing unpublished.' };
+const MESSAGES = {
+  deleted: 'Listing deleted.', published: 'Listing published.', unpublished: 'Listing unpublished.', moved: 'Order updated.',
+  published_nobanner: 'Listing published. It has no banner yet, so it shows as a plain strip with its name.',
+};
 
 function cover(l) {
+  if (l.banner && !isPrint(l)) return `<img src="${esc(l.banner)}" alt="" loading="lazy" style="object-position:left">`;
   const m = (l.media || [])[0];
   if (!m) return '';
   const src = m.kind === 'youtube' ? `https://i.ytimg.com/vi/${m.id}/hqdefault.jpg` : m.src;
   return `<img src="${esc(src)}" alt="" loading="lazy">`;
 }
 
-function row(l) {
+const group = (l) => `${isPrint(l) ? 'p' : 'a'}:${l.type}`;
+
+function row(l, i, all) {
+  const same = (k) => all[k] && group(all[k]) === group(l);
+  const peer = (dir) => { for (let k = i + dir; k >= 0 && k < all.length; k += dir) if (same(k)) return true; return false; };
+  const arrow = (dir, label, glyph) => `<button type="submit" name="dir" value="${dir}" aria-label="${label}"${peer(dir === 'up' ? -1 : 1) ? '' : ' disabled'}>${glyph}</button>`;
+  const order = `<form class="ord" method="post" action="/admin/action"><input type="hidden" name="slug" value="${esc(l.slug)}"><input type="hidden" name="action" value="move">${arrow('up', 'Move up in its group', '↑')}${arrow('down', 'Move down in its group', '↓')}</form>`;
+  const bare = !isPrint(l) && !l.banner;
   const live = l.status === 'published';
   const view = live
     ? `<a class="soft" href="/${esc(l.slug)}" target="_blank" rel="noopener">View</a>`
@@ -20,8 +31,9 @@ function row(l) {
   const toggle = `<form method="post" action="/admin/action"><input type="hidden" name="slug" value="${esc(l.slug)}"><input type="hidden" name="action" value="${live ? 'unpublish' : 'publish'}"><button class="linkbtn soft" type="submit">${live ? 'Unpublish' : 'Publish'}</button></form>`;
   const del = `<form method="post" action="/admin/action" data-confirm="Delete &quot;${esc(l.title)}&quot;? This can't be undone."><input type="hidden" name="slug" value="${esc(l.slug)}"><input type="hidden" name="action" value="delete"><button class="linkbtn danger" type="submit">Delete</button></form>`;
   return `<div class="row" data-row data-status="${live ? 'published' : 'draft'}" data-text="${esc((l.title + ' ' + l.type + ' ' + l.format + ' ' + l.slug).toLowerCase())}">
+  ${order}
   <div class="thumb">${cover(l)}</div>
-  <div class="who"><b>${esc(l.title)}</b><small>${esc(tagText(l))}</small></div>
+  <div class="who"><b>${esc(l.title)}</b><small>${esc(tagText(l))}${bare ? ' <span class="nob">NO BANNER</span>' : ''}</small></div>
   <span class="state"><span class="dot${live ? '' : ' draft'}"></span>${live ? 'Published' : 'Draft'}</span>
   <div class="acts">${view}${toggle}${del}<a class="edit" href="/admin/listing/${esc(l.slug)}">Edit</a></div>
 </div>`;
@@ -49,7 +61,7 @@ ${problem ? `<p class="problems">${esc(problem)}</p>` : ''}
   <input class="search" type="search" placeholder="Search listings" data-search aria-label="Search listings">
 </div>
 <div class="rows">
-${listings.map(row).join('\n')}
+${listings.map((l, i) => row(l, i, listings)).join('\n')}
 <p class="empty" data-empty hidden>No listings match.</p>
 ${listings.length ? '' : '<p class="empty">No listings yet. Add your first one.</p>'}
 </div>`;

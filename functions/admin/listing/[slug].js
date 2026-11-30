@@ -1,6 +1,6 @@
 import { shell } from '../../_lib/html.js';
-import { TYPES, getListing, insertListing, updateListing, readForm } from '../../_lib/db.js';
-import { esc } from '../../../src/render.mjs';
+import { TYPES, getListing, insertListing, updateListing, readForm, allMedia } from '../../_lib/db.js';
+import { esc, isPrint } from '../../../src/render.mjs';
 import { uploadedKeys, deleteUploads } from '../../_lib/uploads.js';
 import { mediaItem, CROP_DIALOG } from '../../_lib/gallery.js';
 
@@ -35,14 +35,30 @@ ${errors.length ? `<div class="problems"><b>Not saved yet</b><ul>${errors.map((e
     <div class="opts">${radio('formatChoice', 'App', formatChoice === 'App')}${radio('formatChoice', '3D print', formatChoice === '3D print')}${radio('formatChoice', 'Other', formatChoice === 'Other', 'fmt-other')}</div>
     <div class="f fmt-other" style="margin-top:6px"><input name="formatOther" type="text" value="${esc(formatChoice === 'Other' ? l.format : '')}" placeholder="[Define the format]" aria-label="Define the format"></div>
    </div>
-   <div class="f"><label for="price">Price label</label><input id="price" name="price" type="text" value="${esc(l.price)}" placeholder="[FREE / $5 / FREE BETA]"></div>
+   <div class="f"><label for="price">Price label <span class="opt">(optional for apps)</span></label><input id="price" name="price" type="text" value="${esc(l.price)}" placeholder="[FREE / $5 / FREE BETA]"><span class="hint">3D prints need one. For apps, leave it empty to show no price anywhere. If you fill it in, it appears on the app's page, never on the banner.</span></div>
+  </section>
+  <section class="sec" data-banner-sec${isPrint(l) ? ' hidden' : ''}><h2>Banner art</h2>
+   <input type="hidden" name="banner" value="${esc(l.banner || '')}" data-bn-val>
+   <p class="hint bn-spec"><b>2400 × 300 px</b> (8:1). Keep the artwork and the app's name inside the <b>left half</b> (1200 × 300). The right half stays clear so the name and one-liner can appear there when someone hovers. On phones only the left half is used, turned on its side.</p>
+   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><button type="button" class="btn-line" data-bn-pick>${l.banner ? 'Replace banner' : 'Upload banner'}</button><button type="button" class="btn-quiet" data-bn-clear${l.banner ? '' : ' hidden'}>Remove banner</button><input type="file" accept="image/jpeg,image/png,image/webp" hidden data-bn-file><span class="hint" data-bn-status role="status"></span></div>
+   <p class="hint bn-warn" data-bn-warn hidden></p>
+   <div class="bn-prev" data-bn-prev${l.banner ? '' : ' hidden'}>
+    <div>
+     <span class="lab">Desktop (hover)</span>
+     <div class="bn-desk"><img data-bn-img alt="" src="${esc(l.banner || '')}"><i class="bn-safe"></i><span class="bn-safe-l">SAFE ZONE</span><div class="bn-txt"><b data-bn-t>${esc(l.title || 'App name')}</b><span data-bn-d>${esc(l.descriptor || 'Your one-liner appears here.')}</span></div></div>
+    </div>
+    <div>
+     <span class="lab">Phone</span>
+     <div class="bn-v"><span class="bn-art"><img data-bn-img alt="" src="${esc(l.banner || '')}"></span></div>
+    </div>
+   </div>
   </section>
   <section class="sec"><h2>Main button</h2>
    <div class="f"><label for="buttonText">Button text</label><input id="buttonText" name="buttonText" type="text" value="${esc(l.buttonText)}" placeholder="[Button text]"></div>
    <div class="f"><label for="buttonUrl">Link</label><input id="buttonUrl" name="buttonUrl" type="url" value="${esc(l.buttonUrl)}" placeholder="https://"></div>
   </section>
   <section class="sec"><h2>Text</h2>
-   <div class="f"><label for="descriptor">One-sentence descriptor</label><input id="descriptor" name="descriptor" type="text" value="${esc(l.descriptor)}" placeholder="[One plain sentence about what it is.]"></div>
+   <div class="f"><label for="descriptor">One-sentence descriptor</label><input id="descriptor" name="descriptor" type="text" value="${esc(l.descriptor)}" placeholder="[One plain sentence about what it is.]"><span class="hint" data-count></span></div>
    <div class="f"><label for="description">Description</label><textarea id="description" name="description" rows="9" placeholder="[Longer description. What it is, how it works, and how you use it.]">${esc((l.description || []).join('\n\n'))}</textarea><span class="hint">Leave a blank line between paragraphs.</span></div>
   </section>
   <section class="sec"><h2>Gallery</h2>
@@ -57,6 +73,7 @@ ${errors.length ? `<div class="problems"><b>Not saved yet</b><ul>${errors.map((e
   <section class="sec"><h2>Publishing</h2>
    <div class="f"><span class="lab">Status</span><span class="status-line"><span class="dot${live ? '' : ' draft'}"></span>${live ? 'Published' : 'Draft'}</span></div>
    <div class="f"><label for="slug">Page address</label><input id="slug" name="slug" type="text" value="${esc(l.slug)}"${isNew ? ' placeholder="made from the title"' : ' readonly'} autocapitalize="off" spellcheck="false"><span class="hint">${isNew ? 'Lowercase letters, numbers, dashes. Can\'t be changed later.' : 'This can\'t be changed after the listing exists.'}</span></div>
+   ${!isNew && live && !isPrint(l) && !l.banner ? '<p class="hint bn-warn">Live without a banner. It shows as a plain strip with its name until you add one.</p>' : ''}
    ${isNew ? '' : `<a class="btn-line" style="text-align:center" href="${live ? `/${esc(l.slug)}` : `/admin/preview/${esc(l.slug)}`}" target="_blank" rel="noopener">${live ? 'View live page' : 'Preview page'}</a>`}
   </section>
  </aside>
@@ -66,7 +83,7 @@ ${CROP_DIALOG}`;
   return shell(isNew ? 'Add listing' : 'Edit listing', body, { status });
 }
 
-const blank = () => ({ slug: '', status: 'draft', type: '', format: '', title: '', descriptor: '', price: '', buttonText: 'Open web app', buttonUrl: '', description: [], media: [] });
+const blank = () => ({ slug: '', status: 'draft', type: '', format: '', title: '', descriptor: '', price: '', buttonText: 'Open web app', buttonUrl: '', description: [], media: [], banner: '' });
 
 export async function onRequestGet({ params, request, env }) {
   const slug = String(params.slug || '');
@@ -97,8 +114,8 @@ export async function onRequestPost({ params, request, env }) {
     catch { return formPage({ ...listing, status: 'draft' }, { isNew, errors: ['That page address is already used. Pick a different one.'], status: 422 }); }
   } else {
     await updateListing(env, listing);
-    const kept = new Set(uploadedKeys(listing.media));
-    await deleteUploads(env, uploadedKeys(existing.media).filter((k) => !kept.has(k)));
+    const kept = new Set(uploadedKeys(allMedia(listing)));
+    await deleteUploads(env, uploadedKeys(allMedia(existing)).filter((k) => !kept.has(k)));
   }
   return new Response(null, { status: 303, headers: { Location: `/admin/listing/${listing.slug}?saved=1` } });
 }

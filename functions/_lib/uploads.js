@@ -18,7 +18,7 @@ export const newKey = (ext) => crypto.randomUUID().replace(/-/g, '') + '.' + ext
 // Which media items are files we stored (as opposed to links to other sites)
 // Includes the uncropped original kept for re-cropping.
 export const uploadedKeys = (media) => [...new Set(
-  (media || []).flatMap((m) => (m.kind === 'image' ? [m.src, m.original] : []))
+  (media || []).flatMap((m) => (m.kind === 'image' || m.kind === 'banner' ? [m.src, m.original] : []))
     .map((u) => (SRC.exec(u || '') || [])[1]).filter(Boolean))];
 
 export async function deleteUploads(env, keys) {

@@ -8,11 +8,18 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const parseJson = (s, dflt) => { try { const v = JSON.parse(s); return Array.isArray(v) ? v : dflt; } catch { return dflt; } };
 
+// The banner art is kept inside the media list (kind "banner") so no database change is needed.
+// On a listing it appears as `banner`; `media` is only the gallery.
+const isBanner = (m) => m && m.kind === 'banner';
+export const allMedia = (l) => (l.banner ? [...(l.media || []), { kind: 'banner', src: l.banner }] : (l.media || []));
+
 export function rowToListing(r) {
+  const stored = parseJson(r.media, []);
+  const b = stored.find(isBanner);
   return {
     slug: r.slug, status: r.status, type: r.type, format: r.format, title: r.title,
     descriptor: r.descriptor, price: r.price, buttonText: r.button_text, buttonUrl: r.button_url,
-    description: parseJson(r.description, []), media: parseJson(r.media, []),
+    description: parseJson(r.description, []), media: stored.filter((m) => !isBanner(m)), banner: b ? String(b.src || '') : '',
   };
 }
 
@@ -60,7 +67,7 @@ export async function insertListing(env, l) {
     `INSERT INTO listings (slug, status, type, format, title, descriptor, price, button_text, button_url, description, media, sort_order)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), 0) + 10 FROM listings))`
   ).bind(l.slug, l.status, l.type, l.format, l.title, l.descriptor, l.price, l.buttonText, l.buttonUrl,
-         JSON.stringify(l.description), JSON.stringify(l.media)).run();
+         JSON.stringify(l.description), JSON.stringify(allMedia(l))).run();
 }
 
 export async function updateListing(env, l) {
@@ -68,7 +75,7 @@ export async function updateListing(env, l) {
     `UPDATE listings SET status = ?, type = ?, format = ?, title = ?, descriptor = ?, price = ?,
        button_text = ?, button_url = ?, description = ?, media = ?, updated_at = datetime('now') WHERE slug = ?`
   ).bind(l.status, l.type, l.format, l.title, l.descriptor, l.price, l.buttonText, l.buttonUrl,
-         JSON.stringify(l.description), JSON.stringify(l.media), l.slug).run();
+         JSON.stringify(l.description), JSON.stringify(allMedia(l)), l.slug).run();
 }
 
 export function slugify(s) {
@@ -140,8 +147,10 @@ export function readForm(form, { existing, intent }) {
     else errors.push(`That isn't a YouTube link: ${line.slice(0, 60)}`);
   }
 
+  const bannerRaw = get('banner');
   const l = {
     slug, type, format, title,
+    banner: okImage(bannerRaw) ? bannerRaw : '',
     descriptor: get('descriptor'), price: get('price'),
     buttonText: get('buttonText'), buttonUrl: get('buttonUrl'),
     description, media,
@@ -155,7 +164,7 @@ export function readForm(form, { existing, intent }) {
     if (!TYPES.includes(l.type)) errors.push('Pick a type before publishing.');
     if (!l.format) errors.push('Pick a format before publishing.' + (formatChoice === 'Other' ? ' Fill in the "Define the format" box.' : ''));
     if (!l.descriptor) errors.push('Add the one-sentence descriptor before publishing.');
-    if (!l.price) errors.push('Add the price label before publishing.');
+    if (!l.price && /print/i.test(l.format)) errors.push('Add the price label before publishing. 3D prints need one.');
     if (!l.buttonText) errors.push('Add the button text before publishing.');
     if (!l.buttonUrl) errors.push('Add the button link before publishing.');
   }
@@ -163,4 +172,9 @@ export function readForm(form, { existing, intent }) {
   if (!TYPES.includes(l.type)) l.type = existing?.type || 'Tool';
   if (!l.format) l.format = existing?.format || 'App';
   return { listing: l, errors: [...new Set(errors)] };
+}
+
+// Rewrites the order of all listings to match the given list of slugs.
+export async function setOrder(env, slugs) {
+  await env.DB.batch(slugs.map((slug, i) => env.DB.prepare('UPDATE listings SET sort_order = ? WHERE slug = ?').bind((i + 1) * 10, slug)));
 }
