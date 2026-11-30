@@ -463,7 +463,7 @@ button { font: inherit; color: inherit; }
   .banner .txt, .banner:focus-visible .txt { inset: auto; width: 1px; height: 1px; overflow: hidden; opacity: 0; transform: none; }
   .banner .ph { padding: 12px 0 0; justify-content: center; align-items: flex-start; }
   .banner .ph b { writing-mode: vertical-rl; font-size: 15px; max-height: 100%; overflow: hidden; }
-  .banner.dim { opacity: .22; }
+  .banner.dim, .sub.dim { opacity: .22; }
   .banner.sel { outline: 2px solid var(--orange); outline-offset: -2px; }
   .panel { position: absolute; z-index: 3; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 7px; padding: 8px 10px; overflow: hidden; pointer-events: none; }
   .panel[hidden] { display: none; }

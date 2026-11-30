@@ -59,7 +59,7 @@
     var clear = function () {
       if (picked) picked.classList.remove('sel', 'show');
       picked = null;
-      all.forEach(function (b) { b.classList.remove('dim'); });
+      list.querySelectorAll('.dim').forEach(function (x) { x.classList.remove('dim'); });
       if (panel) panel.hidden = true;
     };
     var pick = function (b) {
@@ -69,18 +69,12 @@
       if (!phone.matches || !panel) { b.classList.add('show'); return; }
       var top = b.offsetTop, h = b.offsetHeight, l = b.offsetLeft, r = l + b.offsetWidth;
       all.forEach(function (x) { if (x !== b && Math.abs(x.offsetTop - top) < 3) x.classList.add('dim'); });
-      // Group labels in this row are not covered: the text stops at them.
-      var lo = 0, hi = list.clientWidth;
-      [].slice.call(list.querySelectorAll('.sub')).forEach(function (sb) {
-        if (Math.abs(sb.offsetTop - top) > 3) return;
-        if (sb.offsetLeft < l) lo = Math.max(lo, sb.offsetLeft + sb.offsetWidth + 6);
-        else hi = Math.min(hi, sb.offsetLeft - 6);
-      });
-      var leftSide = l - lo >= hi - r;
+      [].slice.call(list.querySelectorAll('.sub')).forEach(function (sb) { if (Math.abs(sb.offsetTop - top) < 3) sb.classList.add('dim'); });
+      var leftSide = l >= list.clientWidth - r;
       panel.style.top = top + 'px';
       panel.style.height = h + 'px';
-      panel.style.left = (leftSide ? lo : r) + 'px';
-      panel.style.width = (leftSide ? l - lo : hi - r) + 'px';
+      panel.style.left = (leftSide ? 0 : r) + 'px';
+      panel.style.width = (leftSide ? l : list.clientWidth - r) + 'px';
       panel.querySelector('[data-pt]').textContent = b.getAttribute('data-title');
       panel.querySelector('[data-pd]').textContent = b.getAttribute('data-desc');
       panel.hidden = false;
