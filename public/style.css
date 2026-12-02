@@ -131,8 +131,8 @@ button { font: inherit; color: inherit; }
 
 /* Intro paragraph */
 .intro { padding-top: 8px; padding-bottom: 8px; }
-.intro p { max-width: 64ch; font-size: 19px; line-height: 1.6; color: var(--soft); margin: 0 0 14px; }
-.intro p:last-child { margin-bottom: 0; }
+section.intro p { max-width: 64ch; font-size: 19px; line-height: 1.6; color: var(--soft); margin: 0 auto 14px; text-align: center; }
+section.intro p:last-child { margin-bottom: 0; }
 
 /* Shelf */
 .shelf { display: flex; flex-direction: column; gap: 24px; padding-top: 28px; padding-bottom: 28px; }
