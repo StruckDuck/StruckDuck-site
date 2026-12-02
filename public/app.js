@@ -48,7 +48,7 @@
   // ---- App banners ----
   // Mouse: text shows on hover or keyboard focus (pure CSS).
   // Touch: first tap shows the text, second tap opens the page.
-  // Phone width: the tapped banner's row dims and the text goes over the larger side.
+  // Phone width: the other banners dim and the text goes over the dimmed side with more room.
   var list = document.querySelector('.banners');
   if (list) {
     var all = [].slice.call(list.querySelectorAll('.banner'));
@@ -67,21 +67,19 @@
       picked = b;
       b.classList.add('sel');
       if (!phone.matches || !panel) { b.classList.add('show'); return; }
-      var top = b.offsetTop, h = b.offsetHeight, l = b.offsetLeft, r = l + b.offsetWidth;
-      all.forEach(function (x) { if (x !== b && Math.abs(x.offsetTop - top) < 3) x.classList.add('dim'); });
-      [].slice.call(list.querySelectorAll('.sub')).forEach(function (sb) { if (Math.abs(sb.offsetTop - top) < 3) sb.classList.add('dim'); });
-      var leftSide = l >= list.clientWidth - r;
-      panel.style.top = top + 'px';
-      panel.style.height = h + 'px';
-      panel.style.left = (leftSide ? 0 : r) + 'px';
-      panel.style.width = (leftSide ? l : list.clientWidth - r) + 'px';
+      all.forEach(function (x) { if (x !== b) x.classList.add('dim'); });
+      [].slice.call(list.querySelectorAll('.sub')).forEach(function (sb) { sb.classList.add('dim'); });
+      panel.hidden = false;
+      panel.style.top = 'auto'; panel.style.bottom = 'auto';
+      var above = b.offsetTop, below = list.offsetHeight - (b.offsetTop + b.offsetHeight);
+      if (below >= above) panel.style.top = (b.offsetTop + b.offsetHeight + 8) + 'px';
+      else panel.style.bottom = (list.offsetHeight - b.offsetTop + 8) + 'px';
       panel.querySelector('[data-pt]').textContent = b.getAttribute('data-title');
       panel.querySelector('[data-pd]').textContent = b.getAttribute('data-desc');
-      panel.hidden = false;
     };
     list.addEventListener('click', function (e) {
-      if (e.target.closest('[data-back]')) { e.preventDefault(); clear(); return; }
       var b = e.target.closest('.banner');
+      if (picked && !b && !e.target.closest('[data-panel]')) { clear(); return; }
       if (!b || !(phone.matches || touch.matches)) return;
       if (b === picked || e.detail === 0) return; // second tap, or keyboard: open the page
       e.preventDefault();

@@ -156,7 +156,6 @@ function appsSection(apps) {
   <div class="banners">
     ${blocks}
     <div class="panel" data-panel hidden>
-      <button type="button" class="back-arrow" data-back aria-label="Cancel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
       <b data-pt></b><span data-pd></span><em>TAP AGAIN TO OPEN →</em>
     </div>
   </div>
