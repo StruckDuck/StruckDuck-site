@@ -18,7 +18,6 @@ export async function onRequestPost({ request, env }) {
     body = JSON.parse(text);
   } catch { return json({ error: 'Something went wrong. Try again.' }, 400); }
   if (!body || typeof body !== 'object') return json({ error: 'Something went wrong. Try again.' }, 400);
-  if (body.hp_trap) return json({ error: 'Something went wrong. Try again.' }, 400); // hidden trap field filled in: a bot
 
   const slug = String(body.slug || '').toLowerCase();
   if (body.check) {
@@ -28,6 +27,8 @@ export async function onRequestPost({ request, env }) {
     if (!lp || !EMAIL.test(em) || !(await hasSignup(env, slug, em))) return json({ error: 'Not found.' }, 404);
     return json({ ok: true, url: lp.buttonUrl, label: lp.buttonText || 'Open the app' });
   }
+  // The page reports how long it was open. Scripts that post straight to this address skip that, so they are turned away.
+  if (!(Number(body.waited) >= 1500)) return json({ error: 'That was too quick. Wait a second and try again.' }, 400);
   const model = String(body.model || '').trim().slice(0, 60);
   const ios = String(body.ios || '').trim().slice(0, 30);
   const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
@@ -38,6 +39,6 @@ export async function onRequestPost({ request, env }) {
   if (!l || !pageBlocks(l).some((b) => b.type === 'beta')) return json({ error: 'This beta isn\'t open.' }, 404);
   try {
     if ((await addSignup(env, { slug, model, ios, email })) === 'full') return json({ error: 'The beta is full right now.' }, 503);
-  } catch { return json({ error: 'Something went wrong. Try again.' }, 500); }
+  } catch (e) { return json({ error: 'Your signup could not be saved: ' + String((e && e.message) || e).slice(0, 140) }, 500); }
   return json({ ok: true, url: l.buttonUrl, label: l.buttonText || 'Open the app' });
 }

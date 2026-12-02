@@ -213,6 +213,7 @@
     var box = form.closest('[data-beta-box]');
     var msg = form.querySelector('[data-msg]');
     var btn = form.querySelector('button[type=submit]');
+    var opened = Date.now();
     var KEY = 'sd-beta-' + form.dataset.slug;
     var done = box.querySelector('[data-done]');
     var link = done.querySelector('[data-link]');
@@ -247,7 +248,7 @@
       fetch('/api/beta', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug: form.dataset.slug, model: v('model'), ios: v('ios'), email: v('email'), hp_trap: form.elements.hp_trap.value })
+        body: JSON.stringify({ slug: form.dataset.slug, model: v('model'), ios: v('ios'), email: v('email'), waited: Date.now() - opened })
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
           if (!r.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Try again.');

@@ -522,7 +522,6 @@ section.intro p:last-child { margin-bottom: 0; }
 .beta-form input[type=text], .beta-form input[type=email] { background: var(--bg2); border: 1px solid rgba(255,255,255,.3); border-radius: 8px; padding: 13px 14px; color: #fff; font: inherit; font-size: 16px; }
 .beta-row { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
 .beta-form .btn { align-self: flex-start; }
-.beta-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .beta-msg { min-height: 1.2em; font-size: 14px; color: var(--orange); }
 .beta-done p { font-size: 18px; margin-bottom: 14px; }
 @media (max-width: 640px) {
