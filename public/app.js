@@ -26,21 +26,33 @@
     if (e.key === 'Escape') closeMenu();
   });
 
-  // ---- 3D prints: sort by type ----
+  // ---- 3D print files: sort by type and by free or paid (one of each can combine) ----
   var pcards = [].slice.call(document.querySelectorAll('.card[data-type]'));
-  var ppills = [].slice.call(document.querySelectorAll('.pill[data-pfilter]'));
+  var ppills = [].slice.call(document.querySelectorAll('.filters .pill'));
   if (pcards.length && ppills.length) {
-    var ptype = '';
+    var ptype = '', pprice = '', pempty = document.querySelector('[data-pempty]');
+    var apply = function () {
+      var shown = 0;
+      pcards.forEach(function (c) {
+        var hide = (ptype && c.getAttribute('data-type') !== ptype) || (pprice && c.getAttribute('data-price') !== pprice);
+        c.hidden = !!hide;
+        if (!hide) shown++;
+      });
+      if (pempty) pempty.hidden = shown > 0;
+      ppills.forEach(function (x) {
+        var on = x.hasAttribute('data-pall') ? !ptype && !pprice
+          : x.hasAttribute('data-pfilter') ? x.getAttribute('data-pfilter') === ptype
+          : x.getAttribute('data-pprice') === pprice;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
     ppills.forEach(function (p) {
       p.addEventListener('click', function () {
-        var k = p.getAttribute('data-pfilter');
-        ptype = k && ptype === k ? '' : k;
-        pcards.forEach(function (c) { c.hidden = !!ptype && c.getAttribute('data-type') !== ptype; });
-        ppills.forEach(function (x) {
-          var on = x.getAttribute('data-pfilter') === ptype;
-          x.classList.toggle('active', on);
-          x.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
+        if (p.hasAttribute('data-pall')) { ptype = ''; pprice = ''; }
+        else if (p.hasAttribute('data-pfilter')) { var k = p.getAttribute('data-pfilter'); ptype = ptype === k ? '' : k; }
+        else { var v = p.getAttribute('data-pprice'); pprice = pprice === v ? '' : v; }
+        apply();
       });
     });
   }

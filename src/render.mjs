@@ -13,6 +13,7 @@ const validMedia = (l) => (l.media || []).filter((m) => (m.kind === 'image' && /
 const safeUrl = (u) => (/^(https?:\/\/|\/|#)/i.test(String(u || '')) ? String(u) : '#');
 
 export const isPrint = (l) => /print/i.test(l.format || '');
+const isFree = (l) => /^\s*free/i.test(l.price || '');
 export const tagText = (l) => `${l.type} · ${l.format}`.toUpperCase();
 const filterKey = (l) => String(l.type || '').toLowerCase();
 const bannerOf = (l) => (l.banner && /^(\/|https:\/\/)/.test(l.banner) ? l.banner : '');
@@ -23,7 +24,7 @@ const chevron =
 // Home page sections, used by the header and menu links.
 const SECTIONS = [
   { hash: 'apps', label: 'Apps and Sites' },
-  { hash: 'prints', label: '3D Printing' },
+  { hash: 'prints', label: '3D Print Files' },
 ];
 // Apps and sites are grouped by type, in this order.
 const GROUPS = [['Tool', 'Tools'], ['Trick', 'Tricks'], ['Amusement', 'Amusements']];
@@ -121,7 +122,7 @@ function cardCover(l) {
 }
 
 function card(l) {
-  return `<a class="card" href="/${esc(l.slug)}" data-type="${esc(filterKey(l))}">
+  return `<a class="card" href="/${esc(l.slug)}" data-type="${esc(filterKey(l))}" data-price="${isFree(l) ? 'free' : 'paid'}">
       ${cardCover(l)}
       <h2>${esc(l.title)}</h2>
       <p>${esc(l.descriptor)}</p>
@@ -165,18 +166,23 @@ function appsSection(apps) {
 function printsSection(prints, cults) {
   if (!prints.length) return '';
   const types = GROUPS.filter(([t]) => prints.some((l) => l.type === t));
-  const pills = types.length > 1
-    ? `<div class="filters scroll-x" role="group" aria-label="Sort 3D prints by type">
-    <button type="button" class="pill active" data-pfilter="" aria-pressed="true">All</button>
-    ${types.map(([t, label]) => `<button type="button" class="pill" data-pfilter="${esc(t.toLowerCase())}" aria-pressed="false">${label}</button>`).join('\n    ')}
+  const hasFree = prints.some(isFree), hasPaid = prints.some((l) => !isFree(l));
+  const showTypes = types.length > 1, showPrice = hasFree && hasPaid;
+  const pills = showTypes || showPrice
+    ? `<div class="filters scroll-x" role="group" aria-label="Sort 3D print files">
+    <button type="button" class="pill active" data-pall aria-pressed="true">All</button>
+    ${showTypes ? types.map(([t, label]) => `<button type="button" class="pill" data-pfilter="${esc(t.toLowerCase())}" aria-pressed="false">${label}</button>`).join('\n    ') : ''}
+    ${showTypes && showPrice ? '<span class="pill-sep" aria-hidden="true"></span>' : ''}
+    ${showPrice ? '<button type="button" class="pill" data-pprice="free" aria-pressed="false">Free</button>\n    <button type="button" class="pill" data-pprice="paid" aria-pressed="false">Paid</button>' : ''}
   </div>`
     : '';
   return `<section class="wrap shelf" id="prints" aria-labelledby="prints-h">
-  <h2 class="sec-h" id="prints-h">3D Printing</h2>
+  <h2 class="sec-h" id="prints-h">3D Print Files</h2>
   ${pills}
   <div class="grid">
     ${prints.map(card).join('\n    ')}
   </div>
+  <p class="empty" data-pempty hidden>Nothing matches that combination.</p>
   <p class="cults-link"><a href="${esc(cults)}" rel="noopener">See everything on Cults3D</a></p>
 </section>`;
 }
