@@ -492,7 +492,6 @@ section.intro p:last-child { margin-bottom: 0; }
   .panel span { font-size: 14px; line-height: 1.45; color: var(--soft); }
   .panel em { margin-top: 4px; font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--orange); }
 }
-}
 
 /* App pages built from blocks */
 .app-page { gap: 26px; max-width: 992px; }
