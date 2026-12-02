@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261202c';
+const ASSET_V = '20261202d';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -137,7 +137,7 @@ function card(l) {
 function banner(l) {
   const src = bannerOf(l);
   const art = src
-    ? `<span class="art"><img src="${esc(src)}" alt="" width="2400" height="300" loading="lazy" decoding="async"></span>`
+    ? `<span class="art"><img src="${esc(src)}" alt="" width="1340" height="300" loading="lazy" decoding="async"></span>`
     : `<span class="ph"><b aria-hidden="true">${esc(l.title)}</b></span>`;
   return `<a class="banner${src ? '' : ' nobanner'}" href="/${esc(l.slug)}" data-title="${esc(l.title)}" data-desc="${esc(l.descriptor)}">
       ${art}

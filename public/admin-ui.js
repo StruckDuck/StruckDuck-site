@@ -207,7 +207,7 @@
       return prepare(file).then(postFile).then(addItem);
     };
 
-    // Banner art (apps and sites): one image, 2400 px wide is kept as is.
+    // Banner art (apps and sites): one image, 1340 x 300 (wider images up to 2400 px are kept as is).
     var bnPick = form.querySelector('[data-bn-pick]');
     if (bnPick) {
       var bnFile = form.querySelector('[data-bn-file]');
@@ -223,8 +223,10 @@
         var t = new Image();
         t.onload = function () {
           var w = t.naturalWidth, h = t.naturalHeight, msg = '';
-          if (Math.abs(w / h - 8) / 8 > 0.02) msg = 'This image is ' + w + ' × ' + h + ', not 8:1. It will be cropped to fit, so check the previews.';
-          else if (w < 1600) msg = 'This image is only ' + w + ' px wide. It may look soft on large screens. 2400 × 300 is best.';
+          var r = w / h;
+          if (Math.abs(r - 8) / 8 <= 0.02) msg = 'This image is ' + w + ' × ' + h + '. Only its left 1340 × 300 area is shown.';
+          else if (Math.abs(r - 1340 / 300) / (1340 / 300) > 0.02) msg = 'This image is ' + w + ' × ' + h + ', not 1340 × 300. It will be cropped to fit, so check the preview.';
+          else if (w < 1000) msg = 'This image is only ' + w + ' px wide. It may look soft. 1340 × 300 is best.';
           bnWarn.textContent = msg; bnWarn.hidden = !msg;
         };
         t.src = src;

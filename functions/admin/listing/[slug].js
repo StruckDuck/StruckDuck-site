@@ -39,14 +39,10 @@ ${errors.length ? `<div class="problems"><b>Not saved yet</b><ul>${errors.map((e
   </section>
   <section class="sec" data-banner-sec${isPrint(l) ? ' hidden' : ''}><h2>Banner art</h2>
    <input type="hidden" name="banner" value="${esc(l.banner || '')}" data-bn-val>
-   <p class="hint bn-spec"><b>2400 × 300 px</b> (8:1). The site shows only the <b>left 1340 × 300</b> (the dashed box in the preview), on phones and on desktop. Keep the artwork and the app's name inside it. Anything to the right is cropped off. On desktop the name and one-liner appear beside the banner when someone hovers.</p>
+   <p class="hint bn-spec"><b>1340 × 300 px</b>, on phones and on desktop. A wider image is cropped to its left 1340 × 300 area. On desktop the name and one-liner appear beside the banner when someone hovers.</p>
    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><button type="button" class="btn-line" data-bn-pick>${l.banner ? 'Replace banner' : 'Upload banner'}</button><button type="button" class="btn-quiet" data-bn-clear${l.banner ? '' : ' hidden'}>Remove banner</button><input type="file" accept="image/jpeg,image/png,image/webp" hidden data-bn-file><span class="hint" data-bn-status role="status"></span></div>
    <p class="hint bn-warn" data-bn-warn hidden></p>
    <div class="bn-prev" data-bn-prev${l.banner ? '' : ' hidden'}>
-    <div>
-     <span class="lab">Full image</span>
-     <div class="bn-desk"><img data-bn-img alt="" src="${esc(l.banner || '')}"><i class="bn-safe"></i><span class="bn-safe-l">SAFE ZONE</span></div>
-    </div>
     <div>
      <span class="lab">As shown on the site</span>
      <div class="bn-v"><span class="bn-art"><img data-bn-img alt="" src="${esc(l.banner || '')}"></span></div>

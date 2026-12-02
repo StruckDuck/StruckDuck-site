@@ -224,7 +224,7 @@ section.intro p:last-child { margin-bottom: 0; }
   .banner { --h: calc(min(100cqw, 1168px) / 8); --w: calc(var(--h) * 1340 / 300); --tw: min(300px, calc(100cqw - var(--w) - 28px - 32px)); aspect-ratio: auto; height: var(--h); background: none; border-radius: 0; overflow: visible; }
   .banner::after { display: none; }
   .banner .art, .banner .ph { inset: auto; top: 0; left: calc((100% - var(--w)) / 2); width: var(--w); height: 100%; border-radius: 12px; overflow: hidden; transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
-  .banner .art img { width: 179.1%; max-width: none; object-position: left center; }
+  .banner .art img { object-position: left center; }
   .banner.nobanner { border: 0; }
   .banner .ph { padding-left: 32px; background: var(--bg2); border: 1px solid var(--line); }
   .banner .txt { right: auto; left: calc((100% + var(--w) + 28px - var(--tw)) / 2); width: var(--tw); align-items: flex-start; text-align: left; transform: translateX(-14px); transition: opacity .35s .1s, transform .45s .05s cubic-bezier(.2, .7, .2, 1); pointer-events: none; }
@@ -468,7 +468,7 @@ section.intro p:last-child { margin-bottom: 0; }
   .card-tag { display: block; grid-area: tag; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--soft); }
 }
 
-/* Phones: banners stay horizontal, each cropped to the left 1340 x 300 of the 2400 x 300 art.
+/* Phones: banners stay horizontal, each shown at 1340 x 300 (a wider image is cropped to its left side).
    Tap one and the rest dim; the text sits over the dimmed side with more room. */
 @media (max-width: 600px) {
   .sec-h { font-size: 30px; }
@@ -479,7 +479,7 @@ section.intro p:last-child { margin-bottom: 0; }
   .sub h3 { font-size: 13px; letter-spacing: .22em; }
   .banner { aspect-ratio: 1340 / 300; border-radius: 0; transition: opacity .25s, filter .25s; }
   .banners { margin-left: -24px; margin-right: -24px; }
-  .banner .art img { width: 179.1%; max-width: none; object-fit: cover; object-position: left center; }
+  .banner .art img { object-fit: cover; object-position: left center; }
   .banner::after { display: none; }
   .banner .txt, .banner:focus-visible .txt { inset: auto; width: 1px; height: 1px; overflow: hidden; opacity: 0; transform: none; }
   .banner .ph { padding-left: 18px; }
