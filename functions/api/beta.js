@@ -1,5 +1,5 @@
 import { getPublished } from '../_lib/db.js';
-import { addSignup } from '../_lib/beta.js';
+import { addSignup, hasSignup } from '../_lib/beta.js';
 import { pageBlocks } from '../../src/render.mjs';
 
 const json = (obj, status = 200) =>
@@ -21,6 +21,13 @@ export async function onRequestPost({ request, env }) {
   if (body.website) return json({ ok: true }); // hidden field filled in: a bot, so pretend it worked
 
   const slug = String(body.slug || '').toLowerCase();
+  if (body.check) {
+    // A returning visitor: if this email has joined, hand back the current app link.
+    const em = String(body.email || '').trim().toLowerCase().slice(0, 120);
+    const lp = await getPublished(env, slug);
+    if (!lp || !EMAIL.test(em) || !(await hasSignup(env, slug, em))) return json({ error: 'Not found.' }, 404);
+    return json({ ok: true, url: lp.buttonUrl, label: lp.buttonText || 'Open the app' });
+  }
   const model = String(body.model || '').trim().slice(0, 60);
   const ios = String(body.ios || '').trim().slice(0, 30);
   const email = String(body.email || '').trim().toLowerCase().slice(0, 120);

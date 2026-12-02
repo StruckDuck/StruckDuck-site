@@ -225,9 +225,15 @@
       done.hidden = false;
       if (top && ok) { top.href = url; top.textContent = label || 'Open the app'; top.target = '_blank'; top.rel = 'noopener'; }
     };
+    // Only the email is remembered. The link is looked up again each visit, so it is always the current one.
     try {
       var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (saved && typeof saved === 'object') showJoined(saved.url, saved.label);
+      if (saved && saved.email) {
+        fetch('/api/beta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: form.dataset.slug, email: saved.email, check: true }) })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { if (j && j.ok) showJoined(j.url, j.label); })
+          .catch(function () {});
+      } else if (saved) { localStorage.removeItem(KEY); }
     } catch (e1) {}
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -246,7 +252,7 @@
         return r.json().catch(function () { return {}; }).then(function (j) {
           if (!r.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Try again.');
           showJoined(j.url, j.label);
-          try { localStorage.setItem(KEY, JSON.stringify({ url: j.url || '', label: j.label || '' })); } catch (e2) {}
+          try { localStorage.setItem(KEY, JSON.stringify({ email: v('email').toLowerCase() })); } catch (e2) {}
         });
       }).catch(function (err) {
         btn.disabled = false;

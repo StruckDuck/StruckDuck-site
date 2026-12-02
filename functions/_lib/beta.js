@@ -27,6 +27,11 @@ export async function addSignup(env, { slug, model, ios, email }) {
   return 'ok';
 }
 
+export async function hasSignup(env, slug, email) {
+  await ensure(env);
+  return !!(await env.DB.prepare('SELECT 1 AS x FROM beta_signups WHERE slug = ? AND email = ?').bind(slug, email).first());
+}
+
 export async function listSignups(env, slug) {
   await ensure(env);
   const q = slug
