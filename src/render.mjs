@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261201c';
+const ASSET_V = '20261201d';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -283,7 +283,102 @@ function ytFacade(id, label) {
   return `<button type="button" class="yt" data-yt="${esc(id)}" aria-label="Play video: ${esc(label)}"><img src="${ytThumb(id)}" alt=""><span class="play-big" aria-hidden="true"></span></button>`;
 }
 
+// ---- Page blocks (app and site listings) ----
+// Starter page for Doppulator, shown until a page has been saved in the admin.
+const DEFAULT_PAGES = {
+  doppulator: [
+    { type: 'text', heading: 'A calculator that is not the calculator', body: 'Doppulator builds a clone of your iPhone calculator. It looks and works like the real one, and it lets you force as many preset totals as you like on a spectator.\nThe math can be checked afterwards, so it holds up when they go back over the numbers.' },
+    { type: 'features', heading: 'What it does', items: [
+      { title: 'A clone of the real calculator', text: 'It is built to match your iPhone calculator, so nothing looks off when you hand over the phone.' },
+      { title: 'Preset force totals', text: 'Make a list of the totals you want to force and use as many as you like.' },
+      { title: 'Math that checks out', text: 'Let them check it afterwards. The numbers add up.' },
+      { title: 'Date and time', text: 'Force the date and time too.' },
+      { title: 'Decoy icons for your home screen', text: 'Pick a decoy icon so the app does not look like a magic app on your home screen.' },
+    ].map(({ title, text }) => ({ title, text })) },
+    { type: 'beta', heading: 'Join the free beta', text: 'Tell me which iPhone you use and I will send you the link.', topLabel: 'Join the free beta', submitLabel: 'Join the free beta', doneText: "You're in. Here is the link:", modelLabel: 'iPhone model', iosLabel: 'iOS version' },
+  ],
+};
+export const pageBlocks = (l) => (Array.isArray(l.blocks) ? l.blocks : DEFAULT_PAGES[l.slug] || []);
+
+const paras = (t) => String(t || '').split(/\n+/).map((x) => x.trim()).filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('');
+const h2 = (t) => (t ? `<h2 class="serif">${esc(t)}</h2>` : '');
+const imgOk = (u) => /^(\/|https:\/\/)/.test(u || '');
+
+function blockHtml(b, l) {
+  if (b.type === 'text') return `<section class="blk blk-text">${h2(b.heading)}${paras(b.body)}</section>`;
+  if (b.type === 'image') {
+    const imgs = (b.images || []).filter((i) => imgOk(i.src));
+    if (!imgs.length) return '';
+    return `<figure class="blk blk-image n${imgs.length}"><div class="imgrow">${imgs.map((i) => `<img src="${esc(i.src)}" alt="${esc(i.alt || b.caption || '')}" loading="lazy">`).join('')}</div>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure>`;
+  }
+  if (b.type === 'features') {
+    const items = (b.items || []).filter((i) => i.title || i.text);
+    if (!b.heading && !items.length) return '';
+    return `<section class="blk blk-features">${h2(b.heading)}<div class="feats">${items.map((i) => `<div class="feat">${i.title ? `<h3>${esc(i.title)}</h3>` : ''}${i.text ? `<p>${esc(i.text)}</p>` : ''}</div>`).join('')}</div></section>`;
+  }
+  if (b.type === 'steps') {
+    const items = (b.items || []).filter(Boolean);
+    if (!b.heading && !items.length) return '';
+    return `<section class="blk blk-steps">${h2(b.heading)}<ol class="how">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ol></section>`;
+  }
+  if (b.type === 'video') {
+    if (!YT_ID.test(b.id || '')) return '';
+    return `<section class="blk blk-video">${h2(b.heading)}<div class="viewer">${ytFacade(b.id, b.heading || l.title)}</div>${b.caption ? `<p class="cap">${esc(b.caption)}</p>` : ''}</section>`;
+  }
+  if (b.type === 'button') {
+    return /^https?:\/\//i.test(b.url || '') ? `<p class="blk blk-button"><a class="btn btn-primary" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.label)}</a></p>` : '';
+  }
+  if (b.type === 'beta') {
+    return `<section class="blk blk-beta" id="beta" data-beta-box>
+  ${h2(b.heading)}${b.text ? `<p>${esc(b.text)}</p>` : ''}
+  <form class="beta-form" data-beta data-slug="${esc(l.slug)}" novalidate>
+    <div class="beta-row">
+      <label>${esc(b.modelLabel || 'iPhone model')}<input name="model" type="text" maxlength="60" autocomplete="off" required></label>
+      <label>${esc(b.iosLabel || 'iOS version')}<input name="ios" type="text" maxlength="30" autocomplete="off" required></label>
+    </div>
+    <label>Email<input name="email" type="email" maxlength="120" autocomplete="email" required></label>
+    <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn btn-primary" type="submit">${esc(b.submitLabel || 'Join the beta')}</button>
+    <p class="beta-msg" data-msg role="status"></p>
+  </form>
+  <div class="beta-done" data-done hidden><p>${esc(b.doneText || "You're in. Here is the link:")}</p><a class="btn btn-primary" data-link href="#" target="_blank" rel="noopener">Open</a></div>
+</section>`;
+  }
+  return '';
+}
+
+function renderAppListing(l) {
+  const blocks = pageBlocks(l);
+  const beta = blocks.find((b) => b.type === 'beta');
+  const buttonUrl = safeUrl(l.buttonUrl);
+  const external = /^https?:/i.test(buttonUrl);
+  const intro = (l.description || []).length ? l.description : [];
+  const top = beta
+    ? `<a class="btn btn-primary" href="#beta">${esc(beta.topLabel || 'Join the beta')}</a>`
+    : l.buttonText && l.buttonUrl
+      ? `<a class="btn btn-primary" href="${esc(buttonUrl)}"${external ? ' target="_blank" rel="noopener"' : ''}>${esc(l.buttonText)}</a>`
+      : '';
+  const body = `${menu()}
+${header()}
+<main class="wrap listing-page app-page">
+  <a class="back" href="/">← All projects</a>
+  ${validMedia(l).length ? `<div class="app-gallery">${galleryHtml(l)}</div>` : ''}
+  <div class="app-head">
+    <span class="chip chip-static">${esc(tagText(l))}</span>
+    <h1 class="serif">${esc(l.title)}</h1>
+    ${intro.length ? intro.map((p) => `<p class="intro">${esc(p)}</p>`).join('') : `<p class="intro">${esc(l.descriptor)}</p>`}
+    ${l.price ? `<div class="price">${esc(l.price)}</div>` : ''}
+    ${top}
+  </div>
+  <div class="blocks">${blocks.map((b) => blockHtml(b, l)).join('\n')}</div>
+</main>
+${signup('compact')}`;
+  return layout({ title: `${l.title} | StruckDuck`, description: l.descriptor, body });
+}
+
 export function renderListing(l, site) {
+  if (!isPrint(l)) return renderAppListing(l);
+
   const cults = safeUrl(site.cultsUrl);
   const buttonUrl = safeUrl(l.buttonUrl);
   const external = /^https?:/i.test(buttonUrl);

@@ -150,3 +150,20 @@ dialog.cropper .hint{margin-top:10px}
 .ord button { width: 28px; height: 24px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 6px; background: none; font-size: 14px; line-height: 1; cursor: pointer; }
 .ord button:disabled { opacity: .25; cursor: default; }
 .nob { margin-left: 8px; color: #FFD08A; }
+
+/* Page blocks editor */
+.bk-list{display:flex;flex-direction:column;gap:16px}
+.bk{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,.03)}
+.bk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bk-tools{display:inline-flex;gap:6px;flex-wrap:wrap}
+.bk-tools .btn-quiet{padding:6px 12px;font-size:14px}
+.bk-items{display:flex;flex-direction:column;gap:12px}
+.bk-item{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.bk-imgs{display:flex;gap:12px;flex-wrap:wrap}
+.bk-img{display:flex;flex-direction:column;gap:8px;width:150px}
+.bk-img img{width:150px;height:110px;object-fit:cover;border-radius:8px;background:var(--bg2)}
+[data-blocks-type]{background:var(--bg2);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:12px 14px;font:inherit;font-size:16px}
+.bt-wrap{overflow-x:auto}
+.bt{width:100%;border-collapse:collapse;font-size:15px}
+.bt th,.bt td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.bt th{font-size:13px;letter-spacing:.04em;color:var(--soft)}

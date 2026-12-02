@@ -70,6 +70,8 @@
     var refresh = function () {
       var p = printNow();
       if (bnSec) bnSec.hidden = p;
+      var pbSec = form.querySelector('[data-blocks-sec]');
+      if (pbSec) pbSec.hidden = p;
       if (descr && counter) {
         var n = descr.value.length;
         counter.textContent = p ? '' : n + ' / 90 characters' + (n > 90 ? '. Long for a banner, it may get cut off on small screens.' : '');

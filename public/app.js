@@ -208,6 +208,40 @@
     });
   });
 
+  // ---- Beta signup (app pages) ----
+  document.querySelectorAll('form[data-beta]').forEach(function (form) {
+    var box = form.closest('[data-beta-box]');
+    var msg = form.querySelector('[data-msg]');
+    var btn = form.querySelector('button[type=submit]');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = function (n) { return (form.elements[n].value || '').trim(); };
+      if (!v('model') || !v('ios') || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) {
+        msg.textContent = 'Fill in all three boxes with a valid email.';
+        return;
+      }
+      msg.textContent = 'Sending...';
+      btn.disabled = true;
+      fetch('/api/beta', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: form.dataset.slug, model: v('model'), ios: v('ios'), email: v('email'), website: form.elements.website.value })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+          var done = box.querySelector('[data-done]');
+          var link = done.querySelector('[data-link]');
+          if (j.url && /^https?:\/\//i.test(j.url)) { link.href = j.url; link.textContent = j.label || 'Open the app'; } else { link.hidden = true; }
+          form.hidden = true;
+          done.hidden = false;
+        });
+      }).catch(function (err) {
+        btn.disabled = false;
+        msg.textContent = err.message || 'Something went wrong. Try again.';
+      });
+    });
+  });
+
   // ---- Email signup ----
   document.querySelectorAll('form[data-signup]').forEach(function (form) {
     form.addEventListener('submit', function (e) {

@@ -11,15 +11,24 @@ const parseJson = (s, dflt) => { try { const v = JSON.parse(s); return Array.isA
 // The banner art is kept inside the media list (kind "banner") so no database change is needed.
 // On a listing it appears as `banner`; `media` is only the gallery.
 const isBanner = (m) => m && m.kind === 'banner';
-export const allMedia = (l) => (l.banner ? [...(l.media || []), { kind: 'banner', src: l.banner }] : (l.media || []));
+// The page blocks (text, images, features, signup...) are kept the same way (kind "page").
+// `blocks` is null until the page has been saved once, so a starter page can show until then.
+const isPage = (m) => m && m.kind === 'page';
+export const allMedia = (l) => [
+  ...(l.media || []),
+  ...(l.banner ? [{ kind: 'banner', src: l.banner }] : []),
+  ...(Array.isArray(l.blocks) ? [{ kind: 'page', blocks: l.blocks }] : []),
+];
 
 export function rowToListing(r) {
   const stored = parseJson(r.media, []);
   const b = stored.find(isBanner);
+  const pg = stored.find(isPage);
   return {
     slug: r.slug, status: r.status, type: r.type, format: r.format, title: r.title,
     descriptor: r.descriptor, price: r.price, buttonText: r.button_text, buttonUrl: r.button_url,
-    description: parseJson(r.description, []), media: stored.filter((m) => !isBanner(m)), banner: b ? String(b.src || '') : '',
+    description: parseJson(r.description, []), media: stored.filter((m) => !isBanner(m) && !isPage(m)), banner: b ? String(b.src || '') : '',
+    blocks: pg && Array.isArray(pg.blocks) ? pg.blocks : null,
   };
 }
 
@@ -102,6 +111,49 @@ export function youtubeId(input) {
 const okUrl = (u) => /^https?:\/\/\S+$/i.test(u);
 const okImage = (u) => /^\/img\/[\w./-]+$/.test(u) || /^https:\/\/\S+$/i.test(u);
 
+// Checks the page blocks sent by the admin editor and keeps only what is valid.
+// Empty blocks are dropped, text is trimmed and length-limited, and only one signup block is kept.
+const clip = (v, n) => String(v ?? '').replace(/\r/g, '').trim().slice(0, n);
+export function cleanBlocks(raw) {
+  let list;
+  try { list = JSON.parse(raw); } catch { return null; }
+  if (!Array.isArray(list)) return null;
+  const out = [];
+  let beta = false;
+  for (const b of list.slice(0, 40)) {
+    if (!b || typeof b !== 'object') continue;
+    const heading = clip(b.heading, 120);
+    const arr = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
+    if (b.type === 'text') {
+      const body = clip(b.body, 6000);
+      if (heading || body) out.push({ type: 'text', heading, body });
+    } else if (b.type === 'image') {
+      const images = arr(b.images, 3).filter((i) => i && okImage(String(i.src || ''))).map((i) => ({ src: String(i.src), alt: clip(i.alt, 200) }));
+      if (images.length) out.push({ type: 'image', images, caption: clip(b.caption, 400) });
+    } else if (b.type === 'features') {
+      const items = arr(b.items, 24).map((i) => ({ title: clip(i && i.title, 120), text: clip(i && i.text, 600) })).filter((i) => i.title || i.text);
+      if (heading || items.length) out.push({ type: 'features', heading, items });
+    } else if (b.type === 'steps') {
+      const items = arr(b.items, 24).map((i) => clip(i, 300)).filter(Boolean);
+      if (heading || items.length) out.push({ type: 'steps', heading, items });
+    } else if (b.type === 'video') {
+      const id = youtubeId(b.url || b.id || '');
+      if (id) out.push({ type: 'video', heading, id, caption: clip(b.caption, 400) });
+    } else if (b.type === 'button') {
+      const url = clip(b.url, 500), label = clip(b.label, 80);
+      if (label && okUrl(url)) out.push({ type: 'button', label, url });
+    } else if (b.type === 'beta' && !beta) {
+      beta = true;
+      out.push({
+        type: 'beta', heading, text: clip(b.text, 1000), topLabel: clip(b.topLabel, 60) || 'Join the beta',
+        submitLabel: clip(b.submitLabel, 60) || 'Join the beta', doneText: clip(b.doneText, 300),
+        modelLabel: clip(b.modelLabel, 80) || 'iPhone model', iosLabel: clip(b.iosLabel, 80) || 'iOS version',
+      });
+    }
+  }
+  return out;
+}
+
 // Turns the submitted form into a listing and a list of problems.
 // intent: "save" (keep current status, new listings become drafts), "publish", "unpublish"
 export function readForm(form, { existing, intent }) {
@@ -148,8 +200,14 @@ export function readForm(form, { existing, intent }) {
   }
 
   const bannerRaw = get('banner');
+  const blocksRaw = form.get('blocks');
+  let blocks = existing ? existing.blocks : null;
+  if (blocksRaw !== null) {
+    const cleaned = cleanBlocks(String(blocksRaw));
+    if (cleaned) blocks = cleaned; else errors.push('The page blocks could not be read. Reload the page and try again.');
+  }
   const l = {
-    slug, type, format, title,
+    slug, type, format, title, blocks,
     banner: okImage(bannerRaw) ? bannerRaw : '',
     descriptor: get('descriptor'), price: get('price'),
     buttonText: get('buttonText'), buttonUrl: get('buttonUrl'),

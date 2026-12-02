@@ -1,6 +1,6 @@
 import { shell } from '../../_lib/html.js';
 import { TYPES, getListing, insertListing, updateListing, readForm, allMedia } from '../../_lib/db.js';
-import { esc, isPrint } from '../../../src/render.mjs';
+import { esc, isPrint, pageBlocks } from '../../../src/render.mjs';
 import { uploadedKeys, deleteUploads } from '../../_lib/uploads.js';
 import { mediaItem, CROP_DIALOG } from '../../_lib/gallery.js';
 
@@ -60,6 +60,12 @@ ${errors.length ? `<div class="problems"><b>Not saved yet</b><ul>${errors.map((e
   <section class="sec"><h2>Text</h2>
    <div class="f"><label for="descriptor">One-sentence descriptor</label><input id="descriptor" name="descriptor" type="text" value="${esc(l.descriptor)}" placeholder="[One plain sentence about what it is.]"><span class="hint" data-count></span></div>
    <div class="f"><label for="description">Description</label><textarea id="description" name="description" rows="9" placeholder="[Longer description. What it is, how it works, and how you use it.]">${esc((l.description || []).join('\n\n'))}</textarea><span class="hint">Leave a blank line between paragraphs.</span></div>
+  </section>
+  <section class="sec" data-blocks-sec${isPrint(l) ? ' hidden' : ''}><h2>Page blocks</h2>
+   <p class="hint">Everything below the gallery and intro on this app's page. Add, move or remove blocks in any order. The description above is the intro at the top of the page.</p>
+   <input type="hidden" name="blocks" value="${esc(JSON.stringify(pageBlocks(l).map((b) => (b.type === 'video' ? { ...b, url: `https://youtu.be/${b.id}` } : b))))}" data-blocks-val>
+   <div class="bk-list" data-blocks-list></div>
+   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><select data-blocks-type><option value="text">Text</option><option value="image">Images</option><option value="features">Features</option><option value="steps">Steps</option><option value="video">Video</option><option value="beta">Beta signup</option><option value="button">Button</option></select><button type="button" class="btn-line" data-blocks-add>+ Add block</button><span class="hint" data-blocks-status role="status"></span></div>
   </section>
   <section class="sec"><h2>Gallery</h2>
    <div class="media" data-media>${(l.media || []).map(mediaItem).join('')}</div>
