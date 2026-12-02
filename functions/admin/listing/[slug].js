@@ -53,7 +53,8 @@ ${errors.length ? `<div class="problems"><b>Not saved yet</b><ul>${errors.map((e
     </div>
    </div>
   </section>
-  <section class="sec"><h2>Main button</h2>
+  <section class="sec"><h2>App link</h2>
+   <p class="hint">Shown after someone joins the beta. Without a Beta signup block, this is the page's top button.</p>
    <div class="f"><label for="buttonText">Button text</label><input id="buttonText" name="buttonText" type="text" value="${esc(l.buttonText)}" placeholder="[Button text]"></div>
    <div class="f"><label for="buttonUrl">Link</label><input id="buttonUrl" name="buttonUrl" type="url" value="${esc(l.buttonUrl)}" placeholder="https://"></div>
   </section>
