@@ -39,7 +39,7 @@ ${errors.length ? `<div class="problems"><b>Not saved yet</b><ul>${errors.map((e
   </section>
   <section class="sec" data-banner-sec${isPrint(l) ? ' hidden' : ''}><h2>Banner art</h2>
    <input type="hidden" name="banner" value="${esc(l.banner || '')}" data-bn-val>
-   <p class="hint bn-spec"><b>2400 × 300 px</b> (8:1). Keep the artwork and the app's name inside the <b>left half</b> (1200 × 300). The right half stays clear so the name and one-liner can appear there when someone hovers. On phones only the left half is used, turned on its side.</p>
+   <p class="hint bn-spec"><b>2400 × 300 px</b> (8:1). Keep the artwork and the app's name inside the <b>left 1340 × 300</b> (the dashed box in the preview). Phones show only that part, at full width. Everything to the right is desktop only, and it is where the name and one-liner appear when someone hovers.</p>
    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><button type="button" class="btn-line" data-bn-pick>${l.banner ? 'Replace banner' : 'Upload banner'}</button><button type="button" class="btn-quiet" data-bn-clear${l.banner ? '' : ' hidden'}>Remove banner</button><input type="file" accept="image/jpeg,image/png,image/webp" hidden data-bn-file><span class="hint" data-bn-status role="status"></span></div>
    <p class="hint bn-warn" data-bn-warn hidden></p>
    <div class="bn-prev" data-bn-prev${l.banner ? '' : ' hidden'}>
