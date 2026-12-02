@@ -495,7 +495,7 @@ section.intro p:last-child { margin-bottom: 0; }
 }
 
 /* App pages built from blocks */
-.app-page { gap: 26px; max-width: 880px; }
+.app-page { gap: 26px; max-width: 992px; }
 .app-gallery { width: 100%; }
 .app-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .app-head h1 { font-size: 44px; line-height: 1.1; }
