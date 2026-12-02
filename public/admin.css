@@ -167,3 +167,5 @@ dialog.cropper .hint{margin-top:10px}
 .bt{width:100%;border-collapse:collapse;font-size:15px}
 .bt th,.bt td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
 .bt th{font-size:13px;letter-spacing:.04em;color:var(--soft)}
+
+.bk-size{background:var(--bg2);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:12px 14px;font:inherit;font-size:16px}

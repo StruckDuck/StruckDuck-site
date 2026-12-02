@@ -129,7 +129,8 @@ export function cleanBlocks(raw) {
       if (heading || body) out.push({ type: 'text', heading, body });
     } else if (b.type === 'image') {
       const images = arr(b.images, 3).filter((i) => i && okImage(String(i.src || ''))).map((i) => ({ src: String(i.src), alt: clip(i.alt, 200) }));
-      if (images.length) out.push({ type: 'image', images, caption: clip(b.caption, 400) });
+      const size = ['small', 'medium', 'large'].includes(b.size) ? b.size : 'large';
+      if (images.length) out.push({ type: 'image', images, size, caption: clip(b.caption, 400) });
     } else if (b.type === 'features') {
       const items = arr(b.items, 24).map((i) => ({ title: clip(i && i.title, 120), text: clip(i && i.text, 600) })).filter((i) => i.title || i.text);
       if (heading || items.length) out.push({ type: 'features', heading, items });

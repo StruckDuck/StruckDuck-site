@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261201d';
+const ASSET_V = '20261201e';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -309,7 +309,7 @@ function blockHtml(b, l) {
   if (b.type === 'image') {
     const imgs = (b.images || []).filter((i) => imgOk(i.src));
     if (!imgs.length) return '';
-    return `<figure class="blk blk-image n${imgs.length}"><div class="imgrow">${imgs.map((i) => `<img src="${esc(i.src)}" alt="${esc(i.alt || b.caption || '')}" loading="lazy">`).join('')}</div>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure>`;
+    return `<figure class="blk blk-image n${imgs.length} sz-${['small', 'medium'].includes(b.size) ? b.size : 'large'}"><div class="imgrow">${imgs.map((i) => `<img src="${esc(i.src)}" alt="${esc(i.alt || b.caption || '')}" loading="lazy">`).join('')}</div>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure>`;
   }
   if (b.type === 'features') {
     const items = (b.items || []).filter((i) => i.title || i.text);

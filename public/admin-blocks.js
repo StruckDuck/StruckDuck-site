@@ -110,7 +110,11 @@
           .catch(function (e) { status.textContent = e.message; })
           .then(function () { setBusy(-1); });
       });
+      var sz = el('select', { class: 'bk-size' }, [['small', 'Small (about 260 px wide)'], ['medium', 'Medium (about 420 px wide)'], ['large', 'Large (full width)']].map(function (o) { return el('option', { value: o[0], text: o[1] }); }));
+      sz.value = b.size || 'large';
+      sz.addEventListener('change', function () { b.size = sz.value; save(); });
       return [el('p', { class: 'hint', text: 'Up to 3 images side by side. Two images make a comparison.' }), row, el('div', {}, [add, file]),
+        field('Size of each image', sz),
         field('Caption (optional)', bind(b, 'caption', 'input', { type: 'text', maxlength: 400 }))];
     },
     features: function (b) {
@@ -175,7 +179,7 @@
     var b = { type: t };
     if (t === 'beta') { b.heading = 'Join the free beta'; b.topLabel = 'Join the free beta'; b.submitLabel = 'Join the free beta'; b.doneText = "You're in. Here is the link:"; }
     if (t === 'features' || t === 'steps') b.items = [];
-    if (t === 'image') b.images = [];
+    if (t === 'image') { b.images = []; b.size = 'medium'; }
     state.push(b);
     render();
     var last = list.lastElementChild;

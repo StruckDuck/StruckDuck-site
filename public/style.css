@@ -533,3 +533,8 @@ button { font: inherit; color: inherit; }
   .beta-row { grid-template-columns: 1fr; }
   .blk-beta { padding: 22px 18px; }
 }
+
+.blk-image.sz-small .imgrow, .blk-image.sz-medium .imgrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+.blk-image.sz-small img { width: min(260px, 100%); }
+.blk-image.sz-medium img { width: min(420px, 100%); }
+.blk-image.sz-small figcaption, .blk-image.sz-medium figcaption { text-align: center; }
