@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261201b';
+const ASSET_V = '20261201c';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -58,7 +58,7 @@ ${body}
 
 function header() {
   return `<header class="site-header">
-  <a href="/" class="brand" aria-label="StruckDuck home"><img class="brand-foot" src="/img/foot-logo.png" alt="" width="36" height="56"><img src="/img/wordmark.png" alt="StruckDuck" width="243" height="36"></a>
+  <a href="/" class="brand" aria-label="StruckDuck home"><img class="brand-logo" src="/img/logo.png" alt="StruckDuck" width="1400" height="402"></a>
   <nav class="site-nav" aria-label="Main">
     ${SECTIONS.map((f) => `<a href="/#${f.hash}">${f.label}</a>`).join('\n    ')}
     <a href="#signup" class="btn btn-primary btn-small">Get new tools</a>
@@ -72,7 +72,7 @@ function header() {
 function menu() {
   return `<div class="menu" id="menu" hidden>
   <div class="menu-top">
-    <a href="/" class="brand" aria-label="StruckDuck home"><img class="brand-foot" src="/img/foot-logo.png" alt="" width="36" height="56"><img src="/img/wordmark.png" alt="StruckDuck" width="243" height="36"></a>
+    <a href="/" class="brand" aria-label="StruckDuck home"><img class="brand-logo" src="/img/logo.png" alt="StruckDuck" width="1400" height="402"></a>
     <button class="menu-close" type="button" aria-label="Close menu" data-menu-close>
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
     </button>
