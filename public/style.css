@@ -217,6 +217,24 @@ button { font: inherit; color: inherit; }
 .panel { display: none; }
 @media (prefers-reduced-motion: reduce) { .banner::after, .banner .txt { transition: none; } }
 
+/* Wider screens: each banner shows the same left 1340 x 300 crop as phones, centered, at the row height it
+   always had. On hover the art slides left and the name and one-liner appear to its right. */
+@media (min-width: 601px) {
+  .banner { --h: calc(min(100cqw, 1168px) / 8); --w: calc(var(--h) * 1340 / 300); --tw: min(300px, calc(100cqw - var(--w) - 28px - 32px)); aspect-ratio: auto; height: var(--h); background: none; border-radius: 0; overflow: visible; }
+  .banner::after { display: none; }
+  .banner .art, .banner .ph { inset: auto; top: 0; left: calc((100% - var(--w)) / 2); width: var(--w); height: 100%; border-radius: 12px; overflow: hidden; transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+  .banner .art img { width: 179.1%; max-width: none; object-position: left center; }
+  .banner.nobanner { border: 0; }
+  .banner .ph { padding-left: 32px; background: var(--bg2); border: 1px solid var(--line); }
+  .banner .txt { right: auto; left: calc((100% + var(--w) + 28px - var(--tw)) / 2); width: var(--tw); align-items: flex-start; text-align: left; transform: translateX(-14px); transition: opacity .35s .1s, transform .45s .05s cubic-bezier(.2, .7, .2, 1); pointer-events: none; }
+  .banner:focus-visible { outline: none; }
+  .banner:focus-visible .art, .banner:focus-visible .ph { outline: 2px solid var(--orange); outline-offset: 3px; }
+  .banner.show .art, .banner.show .ph, .banner:focus-visible .art, .banner:focus-visible .ph { transform: translateX(calc(-1 * (var(--tw) + 28px) / 2)); }
+  @media (hover: hover) { .banner:hover .art, .banner:hover .ph { transform: translateX(calc(-1 * (var(--tw) + 28px) / 2)); } }
+}
+@media (min-width: 601px) and (max-width: 820px) { .banner .txt strong { font-size: 17px; } .banner .one { font-size: 12px; } .banner .txt em { font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .banner .art, .banner .ph { transition: none; } }
+
 /* Listing page */
 .listing-page { padding-top: 28px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 28px; }
 .back { font-size: 15px; font-weight: 500; color: var(--soft); align-self: flex-start; }
