@@ -18,7 +18,7 @@ export async function onRequestPost({ request, env }) {
     body = JSON.parse(text);
   } catch { return json({ error: 'Something went wrong. Try again.' }, 400); }
   if (!body || typeof body !== 'object') return json({ error: 'Something went wrong. Try again.' }, 400);
-  if (body.website) return json({ ok: true }); // hidden field filled in: a bot, so pretend it worked
+  if (body.hp_trap) return json({ error: 'Something went wrong. Try again.' }, 400); // hidden trap field filled in: a bot
 
   const slug = String(body.slug || '').toLowerCase();
   if (body.check) {

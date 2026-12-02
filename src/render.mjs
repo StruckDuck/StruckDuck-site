@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261202h';
+const ASSET_V = '20261202i';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -337,7 +337,7 @@ function blockHtml(b, l) {
       <label>${esc(b.iosLabel || 'iOS version')}<input name="ios" type="text" maxlength="30" autocomplete="off" required></label>
     </div>
     <label>Email<input name="email" type="email" maxlength="120" autocomplete="email" required></label>
-    <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input class="hp" name="hp_trap" type="text" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-hidden="true">
     <button class="btn btn-primary" type="submit">${esc(b.submitLabel || 'Join the beta')}</button>
     <p class="beta-msg" data-msg role="status"></p>
   </form>

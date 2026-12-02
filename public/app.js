@@ -247,7 +247,7 @@
       fetch('/api/beta', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug: form.dataset.slug, model: v('model'), ios: v('ios'), email: v('email'), website: form.elements.website.value })
+        body: JSON.stringify({ slug: form.dataset.slug, model: v('model'), ios: v('ios'), email: v('email'), hp_trap: form.elements.hp_trap.value })
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
           if (!r.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Try again.');
