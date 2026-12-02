@@ -1,7 +1,7 @@
 import { shell } from '../_lib/html.js';
 import { allListings } from '../_lib/db.js';
 import { listSignups, deleteSignup, toCsv } from '../_lib/beta.js';
-import { esc } from '../../src/render.mjs';
+import { esc, pageBlocks } from '../../src/render.mjs';
 
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams;
@@ -17,8 +17,15 @@ export async function onRequestGet({ request, env }) {
   const filter = apps.length > 1
     ? `<div class="pills">${['', ...apps].map((s) => `<a class="pill${s === app ? ' on' : ''}" href="/admin/beta${s ? `?app=${esc(s)}` : ''}">${s ? esc(titles[s] || s) : 'All apps'}</a>`).join('')}</div>`
     : '';
+  const links = listings.filter((l) => pageBlocks(l).some((b) => b.type === 'beta')).map((l) => {
+    const live = l.status === 'published' ? '' : ' (not published yet)';
+    return l.buttonUrl
+      ? `<li><b>${esc(l.title)}</b>${live}: after joining, people get the button "${esc(l.buttonText || 'Open the app')}" linking to <code>${esc(l.buttonUrl)}</code></li>`
+      : `<li><b>${esc(l.title)}</b>${live}: <span class="bt-bad">no App link is saved.</span> People who join get no link. Set it in the listing's App link section.</li>`;
+  }).join('');
   const body = `<div class="a-title"><div><h1>Beta signups</h1><p class="hint">${rows.length} ${rows.length === 1 ? 'person' : 'people'}${app ? ` for ${esc(titles[app] || app)}` : ''}.</p></div>
   <a class="btn-line" href="/admin/beta?csv=1${app ? `&app=${esc(app)}` : ''}">Download CSV</a></div>
+${links ? `<ul class="bt-links">${links}</ul>` : ''}
 ${filter}
 ${rows.length ? `<div class="bt-wrap"><table class="bt">
 <thead><tr><th>App</th><th>iPhone model</th><th>iOS</th><th>Email</th><th>Signed up</th><th></th></tr></thead>
