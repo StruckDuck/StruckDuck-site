@@ -26,32 +26,29 @@
     if (e.key === 'Escape') closeMenu();
   });
 
-  // ---- 3D print files: sort by type and by free or paid (one of each can combine) ----
+  // ---- 3D print files: one filter at a time (a type, or Free, or Paid) ----
   var pcards = [].slice.call(document.querySelectorAll('.card[data-type]'));
   var ppills = [].slice.call(document.querySelectorAll('.filters .pill'));
   if (pcards.length && ppills.length) {
-    var ptype = '', pprice = '', pempty = document.querySelector('[data-pempty]');
+    var sel = null; // { by: 'type' | 'price', v: value }
     var apply = function () {
-      var shown = 0;
       pcards.forEach(function (c) {
-        var hide = (ptype && c.getAttribute('data-type') !== ptype) || (pprice && c.getAttribute('data-price') !== pprice);
-        c.hidden = !!hide;
-        if (!hide) shown++;
+        c.hidden = !!sel && c.getAttribute(sel.by === 'type' ? 'data-type' : 'data-price') !== sel.v;
       });
-      if (pempty) pempty.hidden = shown > 0;
       ppills.forEach(function (x) {
-        var on = x.hasAttribute('data-pall') ? !ptype && !pprice
-          : x.hasAttribute('data-pfilter') ? x.getAttribute('data-pfilter') === ptype
-          : x.getAttribute('data-pprice') === pprice;
+        var on = x.hasAttribute('data-pall') ? !sel
+          : x.hasAttribute('data-pfilter') ? !!sel && sel.by === 'type' && sel.v === x.getAttribute('data-pfilter')
+          : !!sel && sel.by === 'price' && sel.v === x.getAttribute('data-pprice');
         x.classList.toggle('active', on);
         x.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
     };
     ppills.forEach(function (p) {
       p.addEventListener('click', function () {
-        if (p.hasAttribute('data-pall')) { ptype = ''; pprice = ''; }
-        else if (p.hasAttribute('data-pfilter')) { var k = p.getAttribute('data-pfilter'); ptype = ptype === k ? '' : k; }
-        else { var v = p.getAttribute('data-pprice'); pprice = pprice === v ? '' : v; }
+        var next = null;
+        if (p.hasAttribute('data-pfilter')) next = { by: 'type', v: p.getAttribute('data-pfilter') };
+        else if (p.hasAttribute('data-pprice')) next = { by: 'price', v: p.getAttribute('data-pprice') };
+        sel = next && sel && sel.by === next.by && sel.v === next.v ? null : next;
         apply();
       });
     });

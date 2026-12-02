@@ -1,6 +1,9 @@
 // Pure page renderers. They take plain data and return HTML strings, so the same
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
+// Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
+const ASSET_V = '20261201b';
+
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -43,11 +46,11 @@ export function layout({ title, description, body }) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=${ASSET_V}">
 </head>
 <body>
 ${body}
-<script src="/app.js" defer></script>
+<script src="/app.js?v=${ASSET_V}" defer></script>
 </body>
 </html>
 `;
@@ -182,7 +185,6 @@ function printsSection(prints, cults) {
   <div class="grid">
     ${prints.map(card).join('\n    ')}
   </div>
-  <p class="empty" data-pempty hidden>Nothing matches that combination.</p>
   <p class="cults-link"><a href="${esc(cults)}" rel="noopener">See everything on Cults3D</a></p>
 </section>`;
 }
