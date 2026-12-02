@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261202d';
+const ASSET_V = '20261202f';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -354,7 +354,7 @@ function renderAppListing(l) {
   const external = /^https?:/i.test(buttonUrl);
   const intro = (l.description || []).length ? l.description : [];
   const top = beta
-    ? `<a class="btn btn-primary" href="#beta">${esc(beta.topLabel || 'Join the beta')}</a>`
+    ? `<a class="btn btn-primary" href="#beta" data-beta-top>${esc(beta.topLabel || 'Join the beta')}</a>`
     : l.buttonText && l.buttonUrl
       ? `<a class="btn btn-primary" href="${esc(buttonUrl)}"${external ? ' target="_blank" rel="noopener"' : ''}>${esc(l.buttonText)}</a>`
       : '';

@@ -213,6 +213,22 @@
     var box = form.closest('[data-beta-box]');
     var msg = form.querySelector('[data-msg]');
     var btn = form.querySelector('button[type=submit]');
+    var KEY = 'sd-beta-' + form.dataset.slug;
+    var done = box.querySelector('[data-done]');
+    var link = done.querySelector('[data-link]');
+    var top = document.querySelector('[data-beta-top]');
+    // Once someone has joined, this page shows the app link instead of the signup.
+    var showJoined = function (url, label) {
+      var ok = url && /^https?:\/\//i.test(url);
+      if (ok) { link.href = url; link.textContent = label || 'Open the app'; } else { link.hidden = true; }
+      form.hidden = true;
+      done.hidden = false;
+      if (top && ok) { top.href = url; top.textContent = label || 'Open the app'; top.target = '_blank'; top.rel = 'noopener'; }
+    };
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (saved && typeof saved === 'object') showJoined(saved.url, saved.label);
+    } catch (e1) {}
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = function (n) { return (form.elements[n].value || '').trim(); };
@@ -229,11 +245,8 @@
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
           if (!r.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Try again.');
-          var done = box.querySelector('[data-done]');
-          var link = done.querySelector('[data-link]');
-          if (j.url && /^https?:\/\//i.test(j.url)) { link.href = j.url; link.textContent = j.label || 'Open the app'; } else { link.hidden = true; }
-          form.hidden = true;
-          done.hidden = false;
+          showJoined(j.url, j.label);
+          try { localStorage.setItem(KEY, JSON.stringify({ url: j.url || '', label: j.label || '' })); } catch (e2) {}
         });
       }).catch(function (err) {
         btn.disabled = false;
