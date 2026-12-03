@@ -1,5 +1,14 @@
 // Small helpers for the admin pages. Everything works without this except these conveniences.
 (function () {
+  // Unread feedback count on the Feedback tab
+  var fbTab = document.querySelector('.a-nav a[href="/admin/feedback"]');
+  if (fbTab && window.fetch) {
+    fetch('/admin/feedback?count=1', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.unread) return;
+      var b = document.createElement('span'); b.className = 'bubble'; b.textContent = j.unread > 99 ? '99+' : String(j.unread); b.title = 'Unread feedback';
+      fbTab.appendChild(b);
+    }).catch(function () {});
+  }
   // List page: filter pills and search
   var rows = [].slice.call(document.querySelectorAll('[data-row]'));
   if (rows.length) {

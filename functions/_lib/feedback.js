@@ -18,6 +18,7 @@ async function ensure(env) {
   // Replies from Josh. Older tables get the columns once.
   const cols = (await env.DB.prepare('PRAGMA table_info(beta_feedback)').all()).results || [];
   if (!cols.some((c) => c.name === 'reply')) await env.DB.prepare("ALTER TABLE beta_feedback ADD COLUMN reply TEXT NOT NULL DEFAULT ''").run();
+  if (!cols.some((c) => c.name === 'seen')) await env.DB.prepare('ALTER TABLE beta_feedback ADD COLUMN seen INTEGER NOT NULL DEFAULT 0').run();
   if (!cols.some((c) => c.name === 'replied_at')) await env.DB.prepare("ALTER TABLE beta_feedback ADD COLUMN replied_at TEXT NOT NULL DEFAULT ''").run();
 }
 
@@ -40,6 +41,33 @@ export async function listFeedback(env, slug) {
     ? env.DB.prepare('SELECT * FROM beta_feedback WHERE slug = ? ORDER BY id DESC LIMIT 500').bind(slug)
     : env.DB.prepare('SELECT * FROM beta_feedback ORDER BY id DESC LIMIT 500');
   return (await q.all()).results.map((r) => ({ ...r, images: safeList(r.images) }));
+}
+
+// One row per tester (per app), with how many notes are unread. Unread first, then most recent.
+export async function listThreads(env, slug) {
+  await ensure(env);
+  const sql = `SELECT slug, tag, email, model, ios, COUNT(*) AS n, SUM(CASE WHEN seen = 0 THEN 1 ELSE 0 END) AS unread, MAX(id) AS last_id, MAX(created_at) AS last_at
+    FROM beta_feedback ${slug ? 'WHERE slug = ?' : ''} GROUP BY slug, tag ORDER BY unread DESC, last_id DESC LIMIT 500`;
+  const q = slug ? env.DB.prepare(sql).bind(slug) : env.DB.prepare(sql);
+  return (await q.all()).results;
+}
+
+export async function unreadTotal(env) {
+  await ensure(env);
+  const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM beta_feedback WHERE seen = 0').first();
+  return r ? r.n : 0;
+}
+
+// All notes from one tester, oldest first, full rows.
+export async function threadForTag(env, tag) {
+  await ensure(env);
+  const rows = (await env.DB.prepare('SELECT * FROM beta_feedback WHERE tag = ? ORDER BY id ASC LIMIT 500').bind(tag).all()).results;
+  return rows.map((r) => ({ ...r, images: safeList(r.images) }));
+}
+
+export async function markSeen(env, tag) {
+  await ensure(env);
+  await env.DB.prepare('UPDATE beta_feedback SET seen = 1 WHERE tag = ? AND seen = 0').bind(tag).run();
 }
 
 // One tester's notes, oldest first, so the newest is last.

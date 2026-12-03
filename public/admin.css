@@ -187,3 +187,16 @@ dialog.cropper .hint{margin-top:10px}
 .fb-replyform{display:flex;flex-direction:column;gap:8px}
 .fb-replyform textarea{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:inherit;font:inherit;font-size:15px;line-height:1.5;resize:vertical}
 .fb-replybtns{display:flex;gap:12px;align-items:center}
+
+.bubble{display:inline-block;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F28A2E;color:#10272c;font-size:12px;font-weight:700;line-height:20px;text-align:center;margin-left:8px;vertical-align:middle}
+.fb-people{display:flex;flex-direction:column;gap:10px}
+.fb-person{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.03)}
+.fb-person:hover{background:rgba(255,255,255,.07)}
+.fb-person.unread{border-color:#F28A2E}
+.fb-pmain{display:flex;flex-direction:column;gap:3px;font-size:17px}
+.fb-pmeta{display:flex;align-items:center;gap:10px}
+.fb-card.fb-new{border-color:#F28A2E}
+
+.fb-app{display:flex;flex-direction:column;gap:12px;margin-top:26px}
+.fb-apphead{display:flex;align-items:center;gap:10px;font-family:'Bree Serif',Georgia,serif;font-size:26px;font-weight:400;margin:0}
+.fb-apphead .hint{font-family:Inter,system-ui,sans-serif;font-weight:400;margin-left:6px}
