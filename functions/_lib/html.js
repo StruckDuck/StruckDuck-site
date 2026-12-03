@@ -27,7 +27,7 @@ export function shell(title, body, { active = '', status = 200 } = {}) {
 <form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></nav>`;
   return respond(`<!doctype html><html lang="en"><head>${HEAD(title)}</head><body>
 <div class="admin">
-<header class="a-head"><div class="a-brand"><a href="/"><img src="/img/wordmark.png" alt="StruckDuck"></a><span>ADMIN</span></div>${nav}</header>
+<header class="a-head"><div class="a-brand"><a href="/"><img src="/img/logo.png" alt="StruckDuck"></a><span>ADMIN</span></div>${nav}</header>
 ${body}
 </div>
 <script src="/admin-ui.js" defer></script>
