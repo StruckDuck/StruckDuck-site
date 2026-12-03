@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261203c';
+const ASSET_V = '20261203d';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -338,6 +338,7 @@ function blockHtml(b, l) {
     </div>
     <label>Email<input name="email" type="email" maxlength="120" autocomplete="email" required></label>
     <button class="btn btn-primary" type="submit">${esc(b.submitLabel || 'Join the beta')}</button>
+    <p class="beta-fine">Your email will also be added to the StruckDuck email list. Unsubscribe anytime.</p>
     <p class="beta-msg" data-msg role="status"></p>
   </form>
   <div class="beta-done" data-done hidden><p>${esc(b.doneText || "You're in. Here is the link:")}</p><a class="btn btn-primary" data-link href="#" target="_blank" rel="noopener">Open</a>${b.doneNote ? `<p class="beta-note">${esc(b.doneNote)}</p>` : ''}</div>
