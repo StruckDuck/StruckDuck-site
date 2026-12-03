@@ -43,11 +43,11 @@ export async function listFeedback(env, slug) {
   return (await q.all()).results.map((r) => ({ ...r, images: safeList(r.images) }));
 }
 
-// One row per tester (per app), with how many notes are unread. Unread first, then most recent.
+// One row per tester (per app), with how many notes are unread. Newest activity first.
 export async function listThreads(env, slug) {
   await ensure(env);
   const sql = `SELECT slug, tag, email, model, ios, COUNT(*) AS n, SUM(CASE WHEN seen = 0 THEN 1 ELSE 0 END) AS unread, MAX(id) AS last_id, MAX(created_at) AS last_at
-    FROM beta_feedback ${slug ? 'WHERE slug = ?' : ''} GROUP BY slug, tag ORDER BY unread DESC, last_id DESC LIMIT 500`;
+    FROM beta_feedback ${slug ? 'WHERE slug = ?' : ''} GROUP BY slug, tag ORDER BY last_id DESC LIMIT 500`;
   const q = slug ? env.DB.prepare(sql).bind(slug) : env.DB.prepare(sql);
   return (await q.all()).results;
 }

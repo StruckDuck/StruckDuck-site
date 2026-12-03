@@ -34,11 +34,11 @@ export async function onRequestGet({ request, env }) {
   const groups = new Map();
   for (const t of threads) { if (!groups.has(t.slug)) groups.set(t.slug, []); groups.get(t.slug).push(t); }
   const sections = [...groups.entries()]
-    .map(([slug, list]) => ({ slug, title: titles[slug] || slug, list, unread: list.reduce((n, t) => n + (t.unread || 0), 0) }))
-    .sort((x, y) => (y.unread > 0) - (x.unread > 0) || x.title.localeCompare(y.title));
+    .map(([slug, list]) => ({ slug, title: titles[slug] || slug, list, last: list[0].last_id, unread: list.reduce((n, t) => n + (t.unread || 0), 0) }))
+    .sort((x, y) => y.last - x.last);
   const section = (g) => `<section class="fb-app"><h2 class="fb-apphead">${esc(g.title)}${g.unread ? `<span class="bubble" title="Unread">${g.unread}</span>` : ''}<span class="hint">${g.list.length} ${g.list.length === 1 ? 'tester' : 'testers'}</span></h2>
   <div class="fb-people">${g.list.map(row).join('')}</div></section>`;
-  const body = `<div class="a-title"><div><h1>Feedback</h1><p class="hint">${threads.length} ${threads.length === 1 ? 'tester has' : 'testers have'} written, grouped by app. Unread first.</p></div>
+  const body = `<div class="a-title"><div><h1>Feedback</h1><p class="hint">${threads.length} ${threads.length === 1 ? 'tester has' : 'testers have'} written, grouped by app. Newest first.</p></div>
   <a class="btn-line" href="/admin/feedback?csv=1">Download CSV</a></div>
 ${sections.length ? sections.map(section).join('\n') : '<p class="hint">No feedback yet.</p>'}`;
   return shell('Feedback', body, { active: 'feedback' });
