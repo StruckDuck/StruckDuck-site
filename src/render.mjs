@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261203a';
+const ASSET_V = '20261203b';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -376,11 +376,27 @@ ${signup('compact')}`;
 }
 
 // Feedback page for an app with a beta. `who` is the tester ({ model, ios, tag }) or null when the link had no valid tag.
-export function renderFeedback(l, who, version) {
+const KIND_LABEL = { bug: 'Bug', idea: 'Idea', question: 'Question' };
+const when = (t) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(t || '')); if (!m) return ''; const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(m[2]) - 1]; return `${mo} ${Number(m[3])}, ${m[1]}`; };
+function threadHtml(notes) {
+  if (!notes || !notes.length) return '';
+  return `<section class="fb-thread" aria-label="Your notes"><h2 class="serif">Your notes</h2>
+${notes.map((n) => `<article class="fb-note-card">
+    <div class="fb-note-top"><span class="fb-note-kind">${esc(KIND_LABEL[n.kind] || n.kind)}</span><span class="fb-when">${esc(when(n.created_at))}</span></div>
+    <p class="fb-note-msg">${esc(n.message)}</p>
+    ${(n.images || []).length ? `<div class="fb-note-shots">${n.images.map((i) => `<a href="${esc(i)}" target="_blank" rel="noopener"><img src="${esc(i)}" alt="Your screenshot" loading="lazy"></a>`).join('')}</div>` : ''}
+    ${n.reply ? `<div class="fb-reply"><div class="fb-note-top"><span class="fb-reply-by">Josh replied</span><span class="fb-when">${esc(when(n.replied_at))}</span></div><p class="fb-note-msg">${esc(n.reply)}</p></div>` : ''}
+  </article>`).join('\n')}
+</section>`;
+}
+
+export function renderFeedback(l, who, version, notes) {
   if (!pageBlocks(l).some((b) => b.type === 'beta')) return null;
   const inner = who
     ? `<h1 class="serif">Feedback for ${esc(l.title)}</h1>
   <p class="fb-who">Sending as: ${esc(who.model)}, iOS ${esc(who.ios)}</p>
+  ${threadHtml(notes)}
+  <h2 class="serif fb-new">${notes && notes.length ? 'Send a new note' : 'Send a note'}</h2>
   <form class="fb-form" data-feedback data-slug="${esc(l.slug)}" data-tag="${esc(who.tag)}" data-v="${esc(version || '')}" novalidate>
     <fieldset class="fb-kind"><legend>What is it?</legend>
       <label><input type="radio" name="kind" value="bug" checked> Bug</label>
@@ -394,7 +410,7 @@ export function renderFeedback(l, who, version) {
     <button class="btn btn-primary" type="submit">Send feedback</button>
     <p class="beta-msg" data-msg role="status"></p>
   </form>
-  <div class="fb-done" data-fb-done hidden><h2 class="serif">Got it, thank you.</h2><button class="btn btn-primary" type="button" data-fb-again>Send more feedback</button></div>`
+  <div class="fb-done" data-fb-done hidden><h2 class="serif">Thanks!</h2><p class="fb-note">I read every note. Check back here from Feedback center for my reply.</p><p class="fb-done-links"><a class="btn btn-outline" href="">See your notes</a></p><button class="btn btn-primary" type="button" data-fb-again>Send more feedback</button></div>`
     : `<h1 class="serif">Feedback is for beta testers</h1>
   <p class="fb-note">Open this page from the feedback button in the app, using the link you got when you joined the beta.</p>
   <p><a class="btn btn-primary" href="/${esc(l.slug)}#beta">Join the free beta</a></p>`;

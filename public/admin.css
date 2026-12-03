@@ -181,3 +181,9 @@ dialog.cropper .hint{margin-top:10px}
 .fb-shots{display:flex;gap:10px;flex-wrap:wrap}
 .fb-shots img{height:120px;width:auto;border-radius:8px;display:block}
 .fb-bot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+.fb-wait{font-size:13px;font-weight:600;color:#FFB38A}
+.fb-yours{border-left:3px solid #9fe0c6;padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:4px}
+.fb-replyform{display:flex;flex-direction:column;gap:8px}
+.fb-replyform textarea{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:inherit;font:inherit;font-size:15px;line-height:1.5;resize:vertical}
+.fb-replybtns{display:flex;gap:12px;align-items:center}

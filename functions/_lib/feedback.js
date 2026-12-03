@@ -15,6 +15,10 @@ async function ensure(env) {
        created_at TEXT NOT NULL DEFAULT (datetime('now'))
      )`
   ).run();
+  // Replies from Josh. Older tables get the columns once.
+  const cols = (await env.DB.prepare('PRAGMA table_info(beta_feedback)').all()).results || [];
+  if (!cols.some((c) => c.name === 'reply')) await env.DB.prepare("ALTER TABLE beta_feedback ADD COLUMN reply TEXT NOT NULL DEFAULT ''").run();
+  if (!cols.some((c) => c.name === 'replied_at')) await env.DB.prepare("ALTER TABLE beta_feedback ADD COLUMN replied_at TEXT NOT NULL DEFAULT ''").run();
 }
 
 export async function recentCount(env, tag, hours = 24) {
@@ -38,6 +42,20 @@ export async function listFeedback(env, slug) {
   return (await q.all()).results.map((r) => ({ ...r, images: safeList(r.images) }));
 }
 
+// One tester's notes, oldest first, so the newest is last.
+export async function listForTag(env, slug, tag) {
+  await ensure(env);
+  const rows = (await env.DB.prepare('SELECT id, kind, message, images, reply, replied_at, created_at FROM beta_feedback WHERE slug = ? AND tag = ? ORDER BY id ASC LIMIT 200').bind(slug, tag).all()).results;
+  return rows.map((r) => ({ ...r, images: safeList(r.images) }));
+}
+
+// Saves (or clears, when empty) the reply to one note.
+export async function setReply(env, id, text) {
+  await ensure(env);
+  const t = String(text || '').replace(/\r/g, '').trim().slice(0, 4000);
+  await env.DB.prepare("UPDATE beta_feedback SET reply = ?, replied_at = CASE WHEN ? = '' THEN '' ELSE datetime('now') END WHERE id = ?").bind(t, t, id).run();
+}
+
 const safeList = (s) => { try { const v = JSON.parse(s); return Array.isArray(v) ? v : []; } catch { return []; } };
 
 // Removes the row and returns its image paths so the caller can delete the files.
@@ -54,6 +72,6 @@ const csvCell = (v) => {
   return `"${s.replace(/"/g, '""')}"`;
 };
 export const toCsv = (rows, titles, origin) =>
-  ['App,Type,Message,iPhone model,iOS version,App version,Email,Screenshots,Sent'].concat(
-    rows.map((r) => [titles[r.slug] || r.slug, r.kind, r.message, r.model, r.ios, r.app_version, r.email, r.images.map((i) => origin + i).join(' '), r.created_at].map(csvCell).join(','))
+  ['App,Type,Message,Reply,iPhone model,iOS version,App version,Email,Screenshots,Sent'].concat(
+    rows.map((r) => [titles[r.slug] || r.slug, r.kind, r.message, r.reply || '', r.model, r.ios, r.app_version, r.email, r.images.map((i) => origin + i).join(' '), r.created_at].map(csvCell).join(','))
   ).join('\n') + '\n';
