@@ -147,7 +147,7 @@ export function cleanBlocks(raw) {
       beta = true;
       out.push({
         type: 'beta', heading, text: clip(b.text, 1000), topLabel: clip(b.topLabel, 60) || 'Join the beta',
-        submitLabel: clip(b.submitLabel, 60) || 'Join the beta', doneText: clip(b.doneText, 300),
+        submitLabel: clip(b.submitLabel, 60) || 'Join the beta', doneText: clip(b.doneText, 300), doneNote: clip(b.doneNote, 400),
         modelLabel: clip(b.modelLabel, 80) || 'iPhone model', iosLabel: clip(b.iosLabel, 80) || 'iOS version',
       });
     }

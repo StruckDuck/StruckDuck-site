@@ -153,7 +153,8 @@
         field('Text above the form', bind(b, 'text', 'textarea', { rows: 3 })),
         field('Top button label', bind(b, 'topLabel', 'input', { type: 'text', maxlength: 60 })),
         field('Submit button label', bind(b, 'submitLabel', 'input', { type: 'text', maxlength: 60 })),
-        field('Text after signing up', bind(b, 'doneText', 'input', { type: 'text', maxlength: 300 }))];
+        field('Text after signing up', bind(b, 'doneText', 'input', { type: 'text', maxlength: 300 })),
+        field('Note under the link (optional)', bind(b, 'doneNote', 'textarea', { rows: 3, maxlength: 400 }))];
     },
     button: function (b) {
       return [field('Label', bind(b, 'label', 'input', { type: 'text', maxlength: 80 })),
@@ -177,7 +178,7 @@
   addBtn.addEventListener('click', function () {
     var t = picker.value;
     var b = { type: t };
-    if (t === 'beta') { b.heading = 'Join the free beta'; b.topLabel = 'Join the free beta'; b.submitLabel = 'Join the free beta'; b.doneText = "You're in. Here is the link:"; }
+    if (t === 'beta') { b.heading = 'Join the free beta'; b.topLabel = 'Join the free beta'; b.submitLabel = 'Join the free beta'; b.doneText = "You're in. Here is the link:"; b.doneNote = 'Open the link in Safari, tap Share, then Add to Home Screen. Use that icon to open the app so your feedback comes with your phone details.'; }
     if (t === 'features' || t === 'steps') b.items = [];
     if (t === 'image') { b.images = []; b.size = 'medium'; }
     state.push(b);

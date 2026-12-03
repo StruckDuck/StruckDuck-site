@@ -1,0 +1,18 @@
+import { renderFeedback } from '../../src/render.mjs';
+import { getPublished } from '../_lib/db.js';
+import { signupByTag } from '../_lib/beta.js';
+
+// The feedback page for an app with a beta. It only opens the form for a tag that belongs to a signup.
+export async function onRequestGet({ params, request, env, next }) {
+  const slug = String(params.slug || '').toLowerCase();
+  if (!/^[a-z0-9-]+$/.test(slug)) return next();
+  const l = await getPublished(env, slug);
+  if (!l) return next();
+  const q = new URL(request.url).searchParams;
+  const tag = String(q.get('t') || '').trim().toLowerCase();
+  let signup = null;
+  try { signup = await signupByTag(env, slug, tag); } catch { signup = null; }
+  const html = renderFeedback(l, signup ? { model: signup.model, ios: signup.ios, tag: signup.tag } : null, String(q.get('v') || '').slice(0, 40));
+  if (html === null) return next();
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+}

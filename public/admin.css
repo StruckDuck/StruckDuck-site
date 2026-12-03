@@ -169,3 +169,15 @@ dialog.cropper .hint{margin-top:10px}
 .bt-links{list-style:none;margin:0 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:8px;font-size:15px}
 .bt-links code{color:#fff;word-break:break-all}
 .bt-bad{color:#FFB38A;font-weight:600}
+
+/* Feedback list */
+.fb-list{display:flex;flex-direction:column;gap:14px}
+.fb-card{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;background:rgba(255,255,255,.03)}
+.fb-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fb-kindtag{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14)}
+.fb-bug{background:#FFB38A;color:#10272c}
+.fb-idea{background:#9fe0c6;color:#10272c}
+.fb-msg{white-space:pre-wrap;font-size:16px;line-height:1.55;margin:0}
+.fb-shots{display:flex;gap:10px;flex-wrap:wrap}
+.fb-shots img{height:120px;width:auto;border-radius:8px;display:block}
+.fb-bot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}

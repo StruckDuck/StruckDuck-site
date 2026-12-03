@@ -262,6 +262,78 @@
     });
   });
 
+  // ---- Beta feedback (screenshots are shrunk here before sending) ----
+  var shrink = function (file) {
+    return new Promise(function (resolve) {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return resolve(file);
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var scale = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+        if (scale === 1 && file.size < 1.5 * 1024 * 1024) return resolve(file);
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function (blob) { resolve(!blob || blob.size >= file.size ? file : new File([blob], 'screenshot.webp', { type: blob.type })); }, 'image/webp', 0.86);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  };
+  document.querySelectorAll('form[data-feedback]').forEach(function (form) {
+    var opened = Date.now();
+    var msg = form.querySelector('[data-msg]');
+    var btn = form.querySelector('button[type=submit]');
+    var pick = form.querySelector('[data-shots]');
+    var prev = form.querySelector('[data-prev]');
+    var done = document.querySelector('[data-fb-done]');
+    var files = [];
+    var showPrev = function () {
+      prev.textContent = '';
+      files.forEach(function (f, i) {
+        var box = document.createElement('div'); box.className = 'fb-thumb';
+        var im = document.createElement('img'); im.alt = ''; im.src = URL.createObjectURL(f);
+        var x = document.createElement('button'); x.type = 'button'; x.textContent = 'Remove';
+        x.addEventListener('click', function () { files.splice(i, 1); showPrev(); });
+        box.appendChild(im); box.appendChild(x); prev.appendChild(box);
+      });
+    };
+    pick.addEventListener('change', function () {
+      files = files.concat([].slice.call(pick.files)).slice(0, 3);
+      pick.value = '';
+      showPrev();
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = (form.elements.message.value || '').trim();
+      if (!text) { msg.textContent = 'Write your feedback first.'; return; }
+      msg.textContent = 'Sending...';
+      btn.disabled = true;
+      Promise.all(files.map(shrink)).then(function (small) {
+        var fd = new FormData();
+        fd.append('slug', form.dataset.slug);
+        fd.append('t', form.dataset.tag);
+        fd.append('v', form.dataset.v || '');
+        fd.append('kind', form.elements.kind.value);
+        fd.append('message', text);
+        fd.append('waited', String(Date.now() - opened));
+        small.forEach(function (f) { fd.append('shot', f, f.name || 'screenshot'); });
+        return fetch('/api/feedback', { method: 'POST', body: fd });
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+          form.hidden = true; done.hidden = false;
+          form.reset(); files = []; showPrev(); msg.textContent = ''; btn.disabled = false;
+        });
+      }).catch(function (err) {
+        btn.disabled = false;
+        msg.textContent = err.message || 'Something went wrong. Try again.';
+      });
+    });
+    var again = document.querySelector('[data-fb-again]');
+    if (again) again.addEventListener('click', function () { done.hidden = true; form.hidden = false; opened = Date.now() - 2000; });
+  });
+
   // ---- Email signup ----
   document.querySelectorAll('form[data-signup]').forEach(function (form) {
     form.addEventListener('submit', function (e) {

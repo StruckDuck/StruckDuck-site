@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261202j';
+const ASSET_V = '20261203a';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -32,14 +32,14 @@ const SECTIONS = [
 // Apps and sites are grouped by type, in this order.
 const GROUPS = [['Tool', 'Tools'], ['Trick', 'Tricks'], ['Amusement', 'Amusements']];
 
-export function layout({ title, description, body }) {
+export function layout({ title, description, body, noindex = false }) {
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(description)}">
+<meta name="description" content="${esc(description)}">${noindex ? '\n<meta name="robots" content="noindex">' : ''}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta name="theme-color" content="#00272E">
@@ -295,7 +295,7 @@ const DEFAULT_PAGES = {
       { title: 'Date and time', text: 'Force the date and time too.' },
       { title: 'Decoy icons for your home screen', text: 'Pick a decoy icon so the app does not look like a magic app on your home screen.' },
     ].map(({ title, text }) => ({ title, text })) },
-    { type: 'beta', heading: 'Join the free beta', text: 'Tell me which iPhone you use and I will send you the link.', topLabel: 'Join the free beta', submitLabel: 'Join the free beta', doneText: "You're in. Here is the link:", modelLabel: 'iPhone model', iosLabel: 'iOS version' },
+    { type: 'beta', heading: 'Join the free beta', text: 'Tell me which iPhone you use and I will send you the link.', topLabel: 'Join the free beta', submitLabel: 'Join the free beta', doneText: "You're in. Here is the link:", doneNote: 'Open the link in Safari, tap Share, then Add to Home Screen. Use that icon to open the app so your feedback comes with your phone details.', modelLabel: 'iPhone model', iosLabel: 'iOS version' },
   ],
 };
 export const pageBlocks = (l) => (Array.isArray(l.blocks) ? l.blocks : DEFAULT_PAGES[l.slug] || []);
@@ -340,7 +340,7 @@ function blockHtml(b, l) {
     <button class="btn btn-primary" type="submit">${esc(b.submitLabel || 'Join the beta')}</button>
     <p class="beta-msg" data-msg role="status"></p>
   </form>
-  <div class="beta-done" data-done hidden><p>${esc(b.doneText || "You're in. Here is the link:")}</p><a class="btn btn-primary" data-link href="#" target="_blank" rel="noopener">Open</a></div>
+  <div class="beta-done" data-done hidden><p>${esc(b.doneText || "You're in. Here is the link:")}</p><a class="btn btn-primary" data-link href="#" target="_blank" rel="noopener">Open</a>${b.doneNote ? `<p class="beta-note">${esc(b.doneNote)}</p>` : ''}</div>
 </section>`;
   }
   return '';
@@ -373,6 +373,39 @@ ${header()}
 </main>
 ${signup('compact')}`;
   return layout({ title: `${l.title} | StruckDuck`, description: l.descriptor, body });
+}
+
+// Feedback page for an app with a beta. `who` is the tester ({ model, ios, tag }) or null when the link had no valid tag.
+export function renderFeedback(l, who, version) {
+  if (!pageBlocks(l).some((b) => b.type === 'beta')) return null;
+  const inner = who
+    ? `<h1 class="serif">Feedback for ${esc(l.title)}</h1>
+  <p class="fb-who">Sending as: ${esc(who.model)}, iOS ${esc(who.ios)}</p>
+  <form class="fb-form" data-feedback data-slug="${esc(l.slug)}" data-tag="${esc(who.tag)}" data-v="${esc(version || '')}" novalidate>
+    <fieldset class="fb-kind"><legend>What is it?</legend>
+      <label><input type="radio" name="kind" value="bug" checked> Bug</label>
+      <label><input type="radio" name="kind" value="idea"> Idea</label>
+      <label><input type="radio" name="kind" value="question"> Question</label>
+    </fieldset>
+    <label class="fb-field">Your feedback<textarea name="message" rows="7" maxlength="4000" required></textarea></label>
+    <div class="fb-field"><span class="fb-lab">Screenshots (optional, up to 3)</span>
+      <input type="file" name="shots" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-shots>
+      <div class="fb-prev" data-prev></div></div>
+    <button class="btn btn-primary" type="submit">Send feedback</button>
+    <p class="beta-msg" data-msg role="status"></p>
+  </form>
+  <div class="fb-done" data-fb-done hidden><h2 class="serif">Got it, thank you.</h2><button class="btn btn-primary" type="button" data-fb-again>Send more feedback</button></div>`
+    : `<h1 class="serif">Feedback is for beta testers</h1>
+  <p class="fb-note">Open this page from the feedback button in the app, using the link you got when you joined the beta.</p>
+  <p><a class="btn btn-primary" href="/${esc(l.slug)}#beta">Join the free beta</a></p>`;
+  const body = `${menu()}
+${header()}
+<main class="wrap listing-page feedback-page">
+  <a class="back" href="/${esc(l.slug)}">← ${esc(l.title)}</a>
+  ${inner}
+</main>
+${signup('compact')}`;
+  return layout({ title: `Feedback | ${l.title} | StruckDuck`, description: `Send feedback on ${l.title}.`, body, noindex: true });
 }
 
 export function renderListing(l, site) {

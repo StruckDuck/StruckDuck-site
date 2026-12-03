@@ -1,5 +1,5 @@
 import { getPublished } from '../_lib/db.js';
-import { addSignup, hasSignup } from '../_lib/beta.js';
+import { addSignup, hasSignup, tagFor, withTag } from '../_lib/beta.js';
 import { pageBlocks } from '../../src/render.mjs';
 
 const json = (obj, status = 200) =>
@@ -25,7 +25,8 @@ export async function onRequestPost({ request, env }) {
     const em = String(body.email || '').trim().toLowerCase().slice(0, 120);
     const lp = await getPublished(env, slug);
     if (!lp || !EMAIL.test(em) || !(await hasSignup(env, slug, em))) return json({ error: 'Not found.' }, 404);
-    return json({ ok: true, url: lp.buttonUrl, label: lp.buttonText || 'Open the app' });
+    const tg = await tagFor(env, slug, em);
+    return json({ ok: true, url: tg ? withTag(lp.buttonUrl, tg) : lp.buttonUrl, label: lp.buttonText || 'Open the app' });
   }
   // The page reports how long it was open. Scripts that post straight to this address skip that, so they are turned away.
   if (!(Number(body.waited) >= 1500)) return json({ error: 'That was too quick. Wait a second and try again.' }, 400);
@@ -37,8 +38,11 @@ export async function onRequestPost({ request, env }) {
 
   const l = await getPublished(env, slug);
   if (!l || !pageBlocks(l).some((b) => b.type === 'beta')) return json({ error: 'This beta isn\'t open.' }, 404);
+  let tag = null;
   try {
-    if ((await addSignup(env, { slug, model, ios, email })) === 'full') return json({ error: 'The beta is full right now.' }, 503);
+    const res = await addSignup(env, { slug, model, ios, email });
+    if (res.status === 'full') return json({ error: 'The beta is full right now.' }, 503);
+    tag = res.tag;
   } catch (e) { return json({ error: 'Your signup could not be saved: ' + String((e && e.message) || e).slice(0, 140) }, 500); }
-  return json({ ok: true, url: l.buttonUrl, label: l.buttonText || 'Open the app' });
+  return json({ ok: true, url: tag ? withTag(l.buttonUrl, tag) : l.buttonUrl, label: l.buttonText || 'Open the app' });
 }
