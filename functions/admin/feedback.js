@@ -59,8 +59,8 @@ async function thread(notes, titles, env) {
    <form method="post" action="/admin/feedback" data-confirm="Delete this note and its screenshots?"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="${r.id}"><input type="hidden" name="t" value="${esc(r.tag)}"><button class="btn-quiet" type="submit">Delete</button></form></div>
 </article>`;
   const body = `<p><a class="hint" href="/admin/feedback">← All testers</a></p>
-<div class="a-title"><div><h1>${esc(first.email)}</h1><p class="hint">${esc(titles[first.slug] || first.slug)} · ${esc(first.model)}, iOS ${esc(first.ios)} · ${notes.length} ${notes.length === 1 ? 'note' : 'notes'}, oldest first.</p></div></div>
-<div class="fb-list">${notes.map(card).join('')}</div>`;
+<div class="a-title"><div><h1>${esc(first.email)}</h1><p class="hint">${esc(titles[first.slug] || first.slug)} · ${esc(first.model)}, iOS ${esc(first.ios)} · ${notes.length} ${notes.length === 1 ? 'note' : 'notes'}, newest first.</p></div></div>
+<div class="fb-list">${notes.slice().reverse().map(card).join('')}</div>`;
   const res = shell(first.email, body, { active: 'feedback' });
   await markSeen(env, first.tag);
   return res;
