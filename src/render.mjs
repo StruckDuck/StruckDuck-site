@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261203d';
+const ASSET_V = '20261206a';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -389,6 +389,32 @@ ${notes.map((n) => `<article class="fb-note-card">
     ${n.reply ? `<div class="fb-reply"><div class="fb-note-top"><span class="fb-reply-by">Josh replied</span><span class="fb-when">${esc(when(n.replied_at))}</span></div><p class="fb-note-msg">${esc(n.reply)}</p></div>` : ''}
   </article>`).join('\n')}
 </section>`;
+}
+
+export function renderFeedbackOpen(l, version) {
+  if (isPrint(l) || pageBlocks(l).some((b) => b.type === 'beta')) return null;
+  const inner = `<h1 class="serif">Feedback for ${esc(l.title)}</h1>
+  <p class="fb-note">Found a bug, have an idea or a question? Tell me here. You don't need to sign up.</p>
+  <form class="fb-form" data-feedback data-slug="${esc(l.slug)}" data-tag="" data-v="${esc(version || '')}" novalidate>
+    <fieldset class="fb-kind"><legend>What is it?</legend>
+      <label><input type="radio" name="kind" value="bug" checked> Bug</label>
+      <label><input type="radio" name="kind" value="idea"> Idea</label>
+      <label><input type="radio" name="kind" value="question"> Question</label>
+    </fieldset>
+    <label class="fb-field">Your feedback<textarea name="message" rows="7" maxlength="4000" required></textarea></label>
+    <label class="fb-field">Email (optional, only if you'd like a reply)<input type="email" name="email" maxlength="120" autocomplete="email"></label>
+    <button class="btn btn-primary" type="submit">Send feedback</button>
+    <p class="beta-msg" data-msg role="status"></p>
+  </form>
+  <div class="fb-done" data-fb-done hidden><h2 class="serif">Thanks!</h2><p class="fb-note">I read every note.</p><button class="btn btn-primary" type="button" data-fb-again>Send more feedback</button></div>`;
+  const body = `${menu()}
+${header()}
+<main class="wrap listing-page feedback-page">
+  <a class="back" href="/${esc(l.slug)}">← ${esc(l.title)}</a>
+  ${inner}
+</main>
+${signup('compact')}`;
+  return layout({ title: `Feedback | ${l.title} | StruckDuck`, description: `Send feedback on ${l.title}.`, body, noindex: true });
 }
 
 export function renderFeedback(l, who, version, notes) {

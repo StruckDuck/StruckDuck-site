@@ -551,7 +551,8 @@ section.intro p:last-child { margin-bottom: 0; }
 .fb-kind legend { font-size: 14px; font-weight: 600; color: var(--soft); margin-bottom: 8px; }
 .fb-kind label { display: flex; align-items: center; gap: 8px; font-size: 17px; }
 .fb-field { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; color: var(--soft); }
-.fb-field textarea { background: var(--bg2); border: 1px solid rgba(255,255,255,.3); border-radius: 8px; padding: 13px 14px; color: #fff; font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
+.fb-field textarea, .fb-field input[type=email] { background: var(--bg2); border: 1px solid rgba(255,255,255,.3); border-radius: 8px; padding: 13px 14px; color: #fff; font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
+.fb-field input[type=email] { resize: none; line-height: normal; }
 .fb-field input[type=file] { font-size: 15px; color: var(--soft); }
 .fb-prev { display: flex; gap: 12px; flex-wrap: wrap; }
 .fb-thumb { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }

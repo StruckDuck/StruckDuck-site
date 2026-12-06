@@ -289,6 +289,7 @@
     var done = document.querySelector('[data-fb-done]');
     var files = [];
     var showPrev = function () {
+      if (!prev) return;
       prev.textContent = '';
       files.forEach(function (f, i) {
         var box = document.createElement('div'); box.className = 'fb-thumb';
@@ -298,7 +299,7 @@
         box.appendChild(im); box.appendChild(x); prev.appendChild(box);
       });
     };
-    pick.addEventListener('change', function () {
+    if (pick) pick.addEventListener('change', function () {
       files = files.concat([].slice.call(pick.files)).slice(0, 3);
       pick.value = '';
       showPrev();
@@ -316,6 +317,7 @@
         fd.append('v', form.dataset.v || '');
         fd.append('kind', form.elements.kind.value);
         fd.append('message', text);
+        if (form.elements.email) fd.append('email', (form.elements.email.value || '').trim());
         fd.append('waited', String(Date.now() - opened));
         small.forEach(function (f) { fd.append('shot', f, f.name || 'screenshot'); });
         return fetch('/api/feedback', { method: 'POST', body: fd });

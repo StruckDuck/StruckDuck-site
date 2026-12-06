@@ -19,6 +19,7 @@ async function ensure(env) {
   const cols = (await env.DB.prepare('PRAGMA table_info(beta_feedback)').all()).results || [];
   if (!cols.some((c) => c.name === 'reply')) await env.DB.prepare("ALTER TABLE beta_feedback ADD COLUMN reply TEXT NOT NULL DEFAULT ''").run();
   if (!cols.some((c) => c.name === 'seen')) await env.DB.prepare('ALTER TABLE beta_feedback ADD COLUMN seen INTEGER NOT NULL DEFAULT 0').run();
+  if (!cols.some((c) => c.name === 'ip_hash')) await env.DB.prepare("ALTER TABLE beta_feedback ADD COLUMN ip_hash TEXT NOT NULL DEFAULT ''").run();
   if (!cols.some((c) => c.name === 'replied_at')) await env.DB.prepare("ALTER TABLE beta_feedback ADD COLUMN replied_at TEXT NOT NULL DEFAULT ''").run();
 }
 
@@ -31,8 +32,33 @@ export async function recentCount(env, tag, hours = 24) {
 export async function addFeedback(env, f) {
   await ensure(env);
   await env.DB.prepare(
-    `INSERT INTO beta_feedback (slug, tag, email, model, ios, kind, message, images, app_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).bind(f.slug, f.tag, f.email, f.model, f.ios, f.kind, f.message, JSON.stringify(f.images || []), f.appVersion || '').run();
+    `INSERT INTO beta_feedback (slug, tag, email, model, ios, kind, message, images, app_version, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(f.slug, f.tag, f.email, f.model, f.ios, f.kind, f.message, JSON.stringify(f.images || []), f.appVersion || '', f.ipHash || '').run();
+}
+
+// Anonymous notes (no tag) are limited per visitor, using a one-way hash of their address.
+export async function recentCountByIp(env, ipHash, hours = 24) {
+  await ensure(env);
+  const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM beta_feedback WHERE ip_hash = ? AND created_at > datetime('now', ?)`).bind(ipHash, `-${hours} hours`).first();
+  return r ? r.n : 0;
+}
+
+// Notes sent without a signup, newest first.
+export async function listAnon(env) {
+  await ensure(env);
+  const rows = (await env.DB.prepare("SELECT id, slug, email, kind, message, created_at, seen FROM beta_feedback WHERE tag = '' ORDER BY id DESC LIMIT 500").all()).results;
+  return rows;
+}
+
+export async function anonNote(env, id) {
+  await ensure(env);
+  const r = await env.DB.prepare("SELECT * FROM beta_feedback WHERE id = ? AND tag = ''").bind(id).first();
+  return r ? { ...r, images: [] } : null;
+}
+
+export async function markSeenId(env, id) {
+  await ensure(env);
+  await env.DB.prepare('UPDATE beta_feedback SET seen = 1 WHERE id = ?').bind(id).run();
 }
 
 export async function listFeedback(env, slug) {
@@ -47,7 +73,7 @@ export async function listFeedback(env, slug) {
 export async function listThreads(env, slug) {
   await ensure(env);
   const sql = `SELECT slug, tag, email, model, ios, COUNT(*) AS n, SUM(CASE WHEN seen = 0 THEN 1 ELSE 0 END) AS unread, MAX(id) AS last_id, MAX(created_at) AS last_at
-    FROM beta_feedback ${slug ? 'WHERE slug = ?' : ''} GROUP BY slug, tag ORDER BY last_id DESC LIMIT 500`;
+    FROM beta_feedback WHERE tag <> '' ${slug ? 'AND slug = ?' : ''} GROUP BY slug, tag ORDER BY last_id DESC LIMIT 500`;
   const q = slug ? env.DB.prepare(sql).bind(slug) : env.DB.prepare(sql);
   return (await q.all()).results;
 }
