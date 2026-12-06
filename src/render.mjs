@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261206a';
+const ASSET_V = '20261206b';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -160,6 +160,7 @@ function appsSection(apps) {
   <div class="banners">
     ${blocks}
     <div class="panel" data-panel hidden>
+      <button class="panel-x" type="button" data-px aria-label="Close description">×</button>
       <b data-pt></b><span data-pd></span><em>TAP AGAIN TO OPEN →</em>
     </div>
   </div>

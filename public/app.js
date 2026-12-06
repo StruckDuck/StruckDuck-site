@@ -87,6 +87,7 @@
       panel.querySelector('[data-pd]').textContent = b.getAttribute('data-desc');
     };
     list.addEventListener('click', function (e) {
+      if (e.target.closest('[data-px]')) { clear(); return; }
       var b = e.target.closest('.banner');
       if (picked && !b && !e.target.closest('[data-panel]')) { clear(); return; }
       if (!b || !(phone.matches || touch.matches)) return;
