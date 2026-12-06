@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261206b';
+const ASSET_V = '20261206c';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,6 +31,7 @@ const SECTIONS = [
 ];
 // Apps and sites are grouped by type, in this order.
 const GROUPS = [['Tool', 'Tools'], ['Trick', 'Tricks'], ['Amusement', 'Amusements']];
+const APP_GROUPS = [['Trick', 'Tricks'], ['Tool', 'Tools'], ['Amusement', 'Amusements']];
 
 export function layout({ title, description, body, noindex = false }) {
   return `<!doctype html>
@@ -149,7 +150,7 @@ function banner(l) {
 // above the banners on wide screens and beside them on phones.
 function appsSection(apps) {
   if (!apps.length) return '';
-  const blocks = GROUPS.map(([type, label]) => {
+  const blocks = APP_GROUPS.map(([type, label]) => {
     const items = apps.filter((l) => l.type === type);
     if (!items.length) return '';
     return `<div class="lead"><div class="sub"><h3>${label}</h3></div>${banner(items[0])}</div>
