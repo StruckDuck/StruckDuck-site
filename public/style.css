@@ -565,6 +565,7 @@ section.intro p:last-child { margin-bottom: 0; }
 .fb-thumb img { width: 110px; height: 110px; object-fit: cover; border-radius: 8px; background: var(--teal); }
 .fb-thumb button { background: none; border: 0; color: var(--orange); font: inherit; font-size: 13px; cursor: pointer; padding: 0; }
 .fb-form .btn { align-self: flex-start; }
+.fb-form button.btn-outline { background: transparent; color: #fff; }
 .fb-done[hidden], .fb-form[hidden] { display: none; }
 .fb-done h2 { font-size: 30px; margin-bottom: 16px; }
 .fb-thread { display: flex; flex-direction: column; gap: 16px; }
@@ -577,7 +578,11 @@ section.intro p:last-child { margin-bottom: 0; }
 .fb-note-shots img { height: 90px; width: auto; border-radius: 8px; display: block; }
 .fb-reply { border-left: 3px solid var(--orange); padding: 4px 0 4px 14px; margin-top: 4px; display: flex; flex-direction: column; gap: 6px; }
 .fb-reply-by { font-weight: 700; color: var(--orange); }
-.fb-logbox { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.45; min-height: 280px; }
+.fb-form [hidden] { display: none; }
+.fb-paste { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.fb-link { background: none; border: 0; padding: 0; color: var(--soft); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; }
+.fb-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.fb-field textarea.fb-logbox { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.45; min-height: 280px; }
 .fb-logdet summary { cursor: pointer; font-size: 15px; color: var(--soft); }
 .fb-logtext { margin: 10px 0 0; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: rgba(0,0,0,.25); padding: 12px; border-radius: 8px; }
 .fb-done-links { margin: 0 0 14px; }

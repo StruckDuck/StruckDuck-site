@@ -300,6 +300,49 @@
     var prev = form.querySelector('[data-prev]');
     var done = document.querySelector('[data-fb-done]');
     var files = [];
+    // Clone log page: a Paste button reads the clipboard into a locked box
+    var resetLog = null;
+    var logArea = form.querySelector('[data-paste-area]');
+    if (logArea) {
+      var logField = form.querySelector('[data-logfield]');
+      var logCount = form.querySelector('[data-logcount]');
+      var logAgain = form.querySelector('[data-repaste]');
+      var logManual = form.querySelector('[data-manual]');
+      var logBox = form.elements.message;
+      var LOG_MAX = 200000;
+      var countLog = function () { logCount.textContent = Array.from(logBox.value).length.toLocaleString('en-US') + ' characters'; };
+      var showLog = function (text, editable) {
+        logBox.readOnly = !editable;
+        logBox.value = text;
+        logArea.hidden = true; logField.hidden = false; btn.hidden = false; logAgain.hidden = !!editable;
+        countLog();
+      };
+      resetLog = function () {
+        logArea.hidden = false; logField.hidden = true; btn.hidden = true; logAgain.hidden = true; logManual.hidden = true;
+        logBox.readOnly = true; logBox.value = '';
+      };
+      var pasteLog = function () {
+        msg.textContent = '';
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          msg.textContent = 'This browser will not let the page read your clipboard.';
+          logManual.hidden = false; return;
+        }
+        navigator.clipboard.readText().then(function (t) {
+          t = (t || '').replace(/\r/g, '');
+          if (!t.trim()) { msg.textContent = 'Your clipboard is empty. Copy the clone log in the app first.'; return; }
+          var cut = t.length > LOG_MAX;
+          showLog(cut ? t.slice(0, LOG_MAX) : t, false);
+          if (cut) msg.textContent = 'That log is longer than 200,000 characters, so the end was cut off.';
+        }).catch(function () {
+          msg.textContent = 'Could not read your clipboard. Tap the button again and allow paste.';
+          logManual.hidden = false;
+        });
+      };
+      form.querySelector('[data-paste]').addEventListener('click', pasteLog);
+      logAgain.addEventListener('click', pasteLog);
+      logManual.addEventListener('click', function () { msg.textContent = ''; showLog('', true); logBox.focus(); });
+      logBox.addEventListener('input', countLog);
+    }
     var showPrev = function () {
       if (!prev) return;
       prev.textContent = '';
@@ -338,6 +381,7 @@
           if (!r.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Try again.');
           form.hidden = true; done.hidden = false;
           form.reset(); files = []; showPrev(); msg.textContent = ''; btn.disabled = false;
+          if (resetLog) resetLog();
         });
       }).catch(function (err) {
         btn.disabled = false;
