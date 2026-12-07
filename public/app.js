@@ -316,6 +316,16 @@
       pick.value = '';
       showPrev();
     });
+    var logBox = form.querySelector('textarea.fb-logbox');
+    if (logBox && navigator.clipboard && navigator.clipboard.readText) {
+      // Tapping the empty box asks the browser for the clipboard, which opens the iOS Paste bubble right away.
+      logBox.addEventListener('click', function () {
+        if (logBox.value) return;
+        navigator.clipboard.readText().then(function (t) {
+          if (t && !logBox.value) logBox.value = t.slice(0, 200000);
+        }).catch(function () {});
+      });
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var text = (form.elements.message.value || '').trim();
