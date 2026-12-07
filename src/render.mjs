@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261207c';
+const ASSET_V = '20261206e';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -442,12 +442,7 @@ export function renderFeedback(l, who, version, notes, logMode) {
   ${logMode ? '' : `<h2 class="serif fb-new">${notes && notes.length ? 'Send a new note' : 'Send a note'}</h2>`}
   <form class="fb-form" data-feedback data-slug="${esc(l.slug)}" data-tag="${esc(who.tag)}" data-v="${esc(version || '')}" novalidate>
     ${logMode ? `<input type="hidden" name="kind" value="log">
-    <div class="fb-paste" data-paste-area>
-      <button class="btn btn-primary" type="button" data-paste>Paste Clone Log</button>
-      <p class="fb-note">Copy the clone log in the app first, then tap this button.</p>
-      <button class="fb-link" type="button" data-manual hidden>Paste into a box instead</button>
-    </div>
-    <div class="fb-field" data-logfield hidden><span class="fb-lab" data-logcount></span><textarea class="fb-logbox" name="message" rows="16" maxlength="200000" readonly spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Clone log"></textarea></div>` : `<fieldset class="fb-kind"><legend>What is it?</legend>
+    <label class="fb-field">Paste your clone log here<textarea class="fb-logbox" name="message" rows="16" maxlength="200000" spellcheck="false" autocapitalize="off" autocorrect="off" required></textarea></label>` : `<fieldset class="fb-kind"><legend>What is it?</legend>
       <label><input type="radio" name="kind" value="bug" checked> Bug</label>
       <label><input type="radio" name="kind" value="idea"> Idea</label>
       <label><input type="radio" name="kind" value="question"> Question</label>
@@ -456,7 +451,7 @@ export function renderFeedback(l, who, version, notes, logMode) {
     <div class="fb-field"><span class="fb-lab">Screenshots (optional, up to 3)</span>
       <input type="file" name="shots" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-shots>
       <div class="fb-prev" data-prev></div></div>`}
-    <div class="fb-actions"><button class="btn btn-primary" type="submit"${logMode ? ' hidden' : ''}>Send feedback</button>${logMode ? '<button class="btn btn-outline" type="button" data-repaste hidden>Paste again</button>' : ''}</div>
+    <button class="btn btn-primary" type="submit">Send feedback</button>
     <p class="beta-msg" data-msg role="status"></p>
   </form>
   <div class="fb-done" data-fb-done hidden><h2 class="serif">Thanks!</h2><p class="fb-note">I read every note. Check back here from Feedback center for my reply.</p><p class="fb-done-links"><a class="btn btn-outline" href="">See your notes</a></p><button class="btn btn-primary" type="button" data-fb-again>Send more feedback</button></div>`
