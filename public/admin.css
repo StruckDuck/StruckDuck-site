@@ -200,3 +200,8 @@ dialog.cropper .hint{margin-top:10px}
 .fb-app{display:flex;flex-direction:column;gap:12px;margin-top:26px}
 .fb-apphead{display:flex;align-items:center;gap:10px;font-family:'Bree Serif',Georgia,serif;font-size:26px;font-weight:400;margin:0}
 .fb-apphead .hint{font-family:Inter,system-ui,sans-serif;font-weight:400;margin-left:6px}
+
+.fb-log{background:#C9B8FF;color:#10272c}
+.fb-logwrap{display:flex;flex-direction:column;gap:8px}
+.fb-logbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fb-logtext{margin:0;max-height:560px;overflow:auto;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:8px;padding:12px}

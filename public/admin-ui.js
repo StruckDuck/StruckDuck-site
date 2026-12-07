@@ -1,5 +1,14 @@
 // Small helpers for the admin pages. Everything works without this except these conveniences.
 (function () {
+  // Copy button on clone logs
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]');
+    if (!b) return;
+    var pre = b.closest('.fb-logwrap').querySelector('.fb-logtext');
+    var done = function () { var t = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = t; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pre.textContent).then(done);
+    else { var r = document.createRange(); r.selectNodeContents(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); done(); }
+  });
   // Unread feedback count on the Feedback tab
   var fbTab = document.querySelector('.a-nav a[href="/admin/feedback"]');
   if (fbTab && window.fetch) {

@@ -5,7 +5,7 @@ import { deleteUploads, KEY } from '../_lib/uploads.js';
 import { esc } from '../../src/render.mjs';
 import { TAG } from '../_lib/beta.js';
 
-const KIND = { bug: 'Bug', idea: 'Idea', question: 'Question' };
+const KIND = { bug: 'Bug', idea: 'Idea', question: 'Question', log: 'Clone log' };
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -63,7 +63,7 @@ async function thread(notes, titles, env, isAnon) {
   const card = (r) => `<article class="fb-card${r.seen ? '' : ' fb-new'}" id="n${r.id}">
   <div class="fb-top"><span class="fb-kindtag fb-${esc(r.kind)}">${esc(KIND[r.kind] || r.kind)}</span>
    <span class="hint">${esc(r.created_at)} UTC${r.app_version ? ` · app version ${esc(r.app_version)}` : ''}</span>${r.seen ? '' : '<span class="bubble">New</span>'}</div>
-  <p class="fb-msg">${esc(r.message)}</p>
+  ${r.kind === 'log' ? `<div class="fb-logwrap"><div class="fb-logbar"><span class="hint">${[...r.message].length.toLocaleString('en-US')} characters, all of it shown below</span><button class="btn-quiet" type="button" data-copy>Copy log</button></div><pre class="fb-logtext">${esc(r.message)}</pre></div>` : `<p class="fb-msg">${esc(r.message)}</p>`}
   ${r.images.length ? `<div class="fb-shots">${r.images.map((i) => `<a href="${esc(i)}" target="_blank" rel="noopener"><img src="${esc(i)}" alt="Screenshot" loading="lazy"></a>`).join('')}</div>` : ''}
   ${isAnon ? (r.email ? `<p class="hint">Wants a reply at <a href="mailto:${esc(r.email)}">${esc(r.email)}</a></p>` : '<p class="hint">Anonymous, no email left.</p>') : ''}
   ${isAnon ? '' : r.reply ? `<div class="fb-yours"><span class="hint">Your reply, ${esc(r.replied_at)} UTC</span><p class="fb-msg">${esc(r.reply)}</p></div>` : '<span class="fb-wait">Waiting for your reply</span>'}

@@ -102,6 +102,17 @@
     });
   }
 
+  // ---- Current app version (read from the app's own version file) ----
+  var verEl = document.querySelector('[data-version-url]');
+  if (verEl && window.fetch) {
+    fetch(verEl.getAttribute('data-version-url'), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var v = j && j.version != null ? String(j.version).trim() : '';
+      if (!/^[A-Za-z0-9][A-Za-z0-9 .+_-]{0,19}$/.test(v)) return;
+      verEl.querySelector('[data-ver]').textContent = v;
+      verEl.hidden = false;
+    }).catch(function () {});
+  }
+
   // ---- Hero photo rotator ----
   var rot = document.querySelector('[data-rotator]');
   if (rot) {

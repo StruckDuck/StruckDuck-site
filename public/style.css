@@ -503,6 +503,9 @@ section.intro p:last-child { margin-bottom: 0; }
 .app-head h1 { font-size: 44px; line-height: 1.1; }
 .app-head .intro { font-size: 18px; line-height: 1.55; color: var(--soft); max-width: 62ch; }
 .app-head .price { margin-top: 0; font-size: 15px; }
+.app-ver { margin: 0; font-size: 15px; color: var(--soft); }
+.app-ver[hidden] { display: none; }
+.app-ver b { color: #fff; font-weight: 700; }
 .blocks { display: flex; flex-direction: column; gap: 44px; margin-top: 12px; }
 .blk h2 { font-size: 30px; line-height: 1.15; margin-bottom: 14px; }
 .blk-text p { font-size: 17px; line-height: 1.65; color: var(--soft); max-width: 64ch; }
@@ -574,5 +577,8 @@ section.intro p:last-child { margin-bottom: 0; }
 .fb-note-shots img { height: 90px; width: auto; border-radius: 8px; display: block; }
 .fb-reply { border-left: 3px solid var(--orange); padding: 4px 0 4px 14px; margin-top: 4px; display: flex; flex-direction: column; gap: 6px; }
 .fb-reply-by { font-weight: 700; color: var(--orange); }
+.fb-logbox { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.45; min-height: 280px; }
+.fb-logdet summary { cursor: pointer; font-size: 15px; color: var(--soft); }
+.fb-logtext { margin: 10px 0 0; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: rgba(0,0,0,.25); padding: 12px; border-radius: 8px; }
 .fb-done-links { margin: 0 0 14px; }
 @media (max-width: 640px) { .feedback-page h1 { font-size: 30px; } }

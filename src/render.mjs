@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261206c';
+const ASSET_V = '20261206e';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,6 +31,19 @@ const SECTIONS = [
 ];
 // Apps and sites are grouped by type, in this order.
 const GROUPS = [['Tool', 'Tools'], ['Trick', 'Tricks'], ['Amusement', 'Amusements']];
+// Apps that publish a small version file next to the app, so their page can show the current version.
+const VERSIONED = ['doppulator'];
+function versionUrl(l) {
+  if (!VERSIONED.includes(l.slug) || !/^https:\/\//.test(l.buttonUrl || '')) return '';
+  try {
+    const u = new URL(l.buttonUrl);
+    u.search = ''; u.hash = '';
+    u.pathname = u.pathname.replace(/[^/]*\.[^/]*$/, '');
+    if (!u.pathname.endsWith('/')) u.pathname += '/';
+    return u.origin + u.pathname + 'version.json';
+  } catch { return ''; }
+}
+
 const APP_GROUPS = [['Trick', 'Tricks'], ['Tool', 'Tools'], ['Amusement', 'Amusements']];
 
 export function layout({ title, description, body, noindex = false }) {
@@ -370,6 +383,7 @@ ${header()}
     <h1 class="serif">${esc(l.title)}</h1>
     ${intro.length ? intro.map((p) => `<p class="intro">${esc(p)}</p>`).join('') : `<p class="intro">${esc(l.descriptor)}</p>`}
     ${l.price ? `<div class="price">${esc(l.price)}</div>` : ''}
+    ${versionUrl(l) ? `<p class="app-ver" data-version-url="${esc(versionUrl(l))}" hidden>Current version <b data-ver></b></p>` : ''}
     ${top}
   </div>
   <div class="blocks">${blocks.map((b) => blockHtml(b, l)).join('\n')}</div>
@@ -379,14 +393,14 @@ ${signup('compact')}`;
 }
 
 // Feedback page for an app with a beta. `who` is the tester ({ model, ios, tag }) or null when the link had no valid tag.
-const KIND_LABEL = { bug: 'Bug', idea: 'Idea', question: 'Question' };
+const KIND_LABEL = { bug: 'Bug', idea: 'Idea', question: 'Question', log: 'Clone log' };
 const when = (t) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(t || '')); if (!m) return ''; const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(m[2]) - 1]; return `${mo} ${Number(m[3])}, ${m[1]}`; };
 function threadHtml(notes) {
   if (!notes || !notes.length) return '';
   return `<section class="fb-thread" aria-label="Your notes"><h2 class="serif">Your notes</h2>
 ${notes.map((n) => `<article class="fb-note-card">
     <div class="fb-note-top"><span class="fb-note-kind">${esc(KIND_LABEL[n.kind] || n.kind)}</span><span class="fb-when">${esc(when(n.created_at))}</span></div>
-    <p class="fb-note-msg">${esc(n.message)}</p>
+    ${n.kind === 'log' ? `<details class="fb-logdet"><summary>Clone log, ${[...n.message].length.toLocaleString('en-US')} characters</summary><pre class="fb-logtext">${esc(n.message)}</pre></details>` : `<p class="fb-note-msg">${esc(n.message)}</p>`}
     ${(n.images || []).length ? `<div class="fb-note-shots">${n.images.map((i) => `<a href="${esc(i)}" target="_blank" rel="noopener"><img src="${esc(i)}" alt="Your screenshot" loading="lazy"></a>`).join('')}</div>` : ''}
     ${n.reply ? `<div class="fb-reply"><div class="fb-note-top"><span class="fb-reply-by">Josh replied</span><span class="fb-when">${esc(when(n.replied_at))}</span></div><p class="fb-note-msg">${esc(n.reply)}</p></div>` : ''}
   </article>`).join('\n')}
@@ -419,15 +433,16 @@ ${signup('compact')}`;
   return layout({ title: `Feedback | ${l.title} | StruckDuck`, description: `Send feedback on ${l.title}.`, body, noindex: true });
 }
 
-export function renderFeedback(l, who, version, notes) {
+export function renderFeedback(l, who, version, notes, logMode) {
   if (!pageBlocks(l).some((b) => b.type === 'beta')) return null;
   const inner = who
-    ? `<h1 class="serif">Feedback for ${esc(l.title)}</h1>
+    ? `<h1 class="serif">${logMode ? 'Send a clone log' : `Feedback for ${esc(l.title)}`}</h1>
   <p class="fb-who">Sending as: ${esc(who.model)}, iOS ${esc(who.ios)}</p>
-  ${threadHtml(notes)}
-  <h2 class="serif fb-new">${notes && notes.length ? 'Send a new note' : 'Send a note'}</h2>
+  ${logMode ? '' : threadHtml(notes)}
+  ${logMode ? '' : `<h2 class="serif fb-new">${notes && notes.length ? 'Send a new note' : 'Send a note'}</h2>`}
   <form class="fb-form" data-feedback data-slug="${esc(l.slug)}" data-tag="${esc(who.tag)}" data-v="${esc(version || '')}" novalidate>
-    <fieldset class="fb-kind"><legend>What is it?</legend>
+    ${logMode ? `<input type="hidden" name="kind" value="log">
+    <label class="fb-field">Paste your clone log here<textarea class="fb-logbox" name="message" rows="16" maxlength="200000" spellcheck="false" autocapitalize="off" autocorrect="off" required></textarea></label>` : `<fieldset class="fb-kind"><legend>What is it?</legend>
       <label><input type="radio" name="kind" value="bug" checked> Bug</label>
       <label><input type="radio" name="kind" value="idea"> Idea</label>
       <label><input type="radio" name="kind" value="question"> Question</label>
@@ -435,7 +450,7 @@ export function renderFeedback(l, who, version, notes) {
     <label class="fb-field">Your feedback<textarea name="message" rows="7" maxlength="4000" required></textarea></label>
     <div class="fb-field"><span class="fb-lab">Screenshots (optional, up to 3)</span>
       <input type="file" name="shots" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-shots>
-      <div class="fb-prev" data-prev></div></div>
+      <div class="fb-prev" data-prev></div></div>`}
     <button class="btn btn-primary" type="submit">Send feedback</button>
     <p class="beta-msg" data-msg role="status"></p>
   </form>

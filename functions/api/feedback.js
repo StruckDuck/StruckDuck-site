@@ -8,6 +8,7 @@ const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
 const KINDS = ['bug', 'idea', 'question'];
+const LOG_MAX = 200000; // a pasted clone log can be long; keep all of it
 const MAX_SHOTS = 3;
 const MAX_SHOT_BYTES = 6 * 1024 * 1024;
 const MAX_PER_DAY = 20;
@@ -58,10 +59,10 @@ export async function onRequestPost({ request, env }) {
   const l = await getPublished(env, slug);
   if (!l || !pageBlocks(l).some((b) => b.type === 'beta')) return json({ error: 'Feedback isn\'t open for this app.' }, 404);
 
-  const kind = KINDS.includes(get('kind')) ? get('kind') : '';
-  const message = get('message').replace(/\r/g, '').trim().slice(0, 4000);
+  const kind = KINDS.includes(get('kind')) || get('kind') === 'log' ? get('kind') : '';
+  const message = get('message').replace(/\r/g, '').trim().slice(0, kind === 'log' ? LOG_MAX : 4000);
   if (!kind) return json({ error: 'Choose bug, idea or question.' }, 422);
-  if (!message) return json({ error: 'Write your feedback first.' }, 422);
+  if (!message) return json({ error: kind === 'log' ? 'Paste your clone log first.' : 'Write your feedback first.' }, 422);
   if ((await recentCount(env, signup.tag)) >= MAX_PER_DAY) return json({ error: 'That is a lot of feedback for one day. Try again tomorrow.' }, 429);
 
   const files = form.getAll('shot').filter((f) => f && typeof f !== 'string' && typeof f.arrayBuffer === 'function' && f.size > 0).slice(0, MAX_SHOTS);

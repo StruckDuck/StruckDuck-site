@@ -127,5 +127,5 @@ const csvCell = (v) => {
 };
 export const toCsv = (rows, titles, origin) =>
   ['App,Type,Message,Reply,iPhone model,iOS version,App version,Email,Screenshots,Sent'].concat(
-    rows.map((r) => [titles[r.slug] || r.slug, r.kind, r.message, r.reply || '', r.model, r.ios, r.app_version, r.email, r.images.map((i) => origin + i).join(' '), r.created_at].map(csvCell).join(','))
+    rows.map((r) => [titles[r.slug] || r.slug, r.kind === 'log' ? 'Clone log' : r.kind, r.message, r.reply || '', r.model, r.ios, r.app_version, r.email, r.images.map((i) => origin + i).join(' '), r.created_at].map(csvCell).join(','))
   ).join('\n') + '\n';

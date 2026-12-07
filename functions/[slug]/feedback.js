@@ -15,7 +15,7 @@ export async function onRequestGet({ params, request, env, next }) {
   try { signup = await signupByTag(env, slug, tag); } catch { signup = null; }
   let notes = [];
   if (signup) { try { notes = await listForTag(env, slug, signup.tag); } catch { notes = []; } }
-  const html = renderFeedback(l, signup ? { model: signup.model, ios: signup.ios, tag: signup.tag } : null, String(q.get('v') || '').slice(0, 40), notes);
+  const html = renderFeedback(l, signup ? { model: signup.model, ios: signup.ios, tag: signup.tag } : null, String(q.get('v') || '').slice(0, 40), notes, q.get('kind') === 'log');
   const out = html === null ? renderFeedbackOpen(l, String(q.get('v') || '').slice(0, 40)) : html;
   if (out === null) return next();
   return new Response(out, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
