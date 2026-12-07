@@ -582,3 +582,4 @@ section.intro p:last-child { margin-bottom: 0; }
 .fb-logtext { margin: 10px 0 0; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: rgba(0,0,0,.25); padding: 12px; border-radius: 8px; }
 .fb-done-links { margin: 0 0 14px; }
 @media (max-width: 640px) { .feedback-page h1 { font-size: 30px; } }
+.fb-field textarea::placeholder { color: #8FB4BA; opacity: 1; }

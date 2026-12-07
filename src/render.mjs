@@ -2,7 +2,7 @@
 // code can run at build time now and inside Cloudflare Pages Functions later.
 
 // Bump this whenever style.css or app.js changes, so browsers and Cloudflare fetch the new files.
-const ASSET_V = '20261206e';
+const ASSET_V = '20261207d';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -442,7 +442,7 @@ export function renderFeedback(l, who, version, notes, logMode) {
   ${logMode ? '' : `<h2 class="serif fb-new">${notes && notes.length ? 'Send a new note' : 'Send a note'}</h2>`}
   <form class="fb-form" data-feedback data-slug="${esc(l.slug)}" data-tag="${esc(who.tag)}" data-v="${esc(version || '')}" novalidate>
     ${logMode ? `<input type="hidden" name="kind" value="log">
-    <label class="fb-field">Paste your clone log here<textarea class="fb-logbox" name="message" rows="16" maxlength="200000" spellcheck="false" autocapitalize="off" autocorrect="off" required></textarea></label>` : `<fieldset class="fb-kind"><legend>What is it?</legend>
+    <label class="fb-field">Paste your clone log here<textarea class="fb-logbox" name="message" rows="16" maxlength="200000" placeholder="Paste log here" spellcheck="false" autocapitalize="off" autocorrect="off" required></textarea></label>` : `<fieldset class="fb-kind"><legend>What is it?</legend>
       <label><input type="radio" name="kind" value="bug" checked> Bug</label>
       <label><input type="radio" name="kind" value="idea"> Idea</label>
       <label><input type="radio" name="kind" value="question"> Question</label>
